@@ -1,0 +1,67 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonbt/dht"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonbt/bencode",
+  "moonbitstack/moonbt/spec",
+  "moonbitstack/moonip",
+}
+
+// Values
+pub fn decode_compact_nodes_v4(BytesView) -> Array[CompactNode] raise @spec.Refused
+
+pub fn decode_krpc(BytesView) -> KrpcMessage raise @spec.Refused
+
+pub fn encode_compact_nodes_v4(Array[CompactNode]) -> Bytes
+
+pub fn encode_krpc_find_node(Bytes, NodeId, NodeId) -> Bytes
+
+pub fn encode_krpc_get_peers(Bytes, NodeId, Bytes) -> Bytes
+
+pub fn encode_krpc_nodes_resp(Bytes, NodeId, Array[CompactNode]) -> Bytes
+
+pub fn encode_krpc_ping(Bytes, NodeId) -> Bytes
+
+pub fn generate_node_id(@moonip.Addr, Byte, tail? : BytesView) -> NodeId
+
+pub fn verify_node_id(NodeId, @moonip.Addr) -> Bool
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CompactNode {
+  id : NodeId
+  addr : @moonip.AddrPort
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum KrpcMessage {
+  Query(tx_id~ : Bytes, method_name~ : String, args~ : @bencode.Value)
+  Response(tx_id~ : Bytes, body~ : @bencode.Value)
+  Error(tx_id~ : Bytes, code~ : Int64, message~ : String)
+}
+
+#derive(Eq, @debug.Debug)
+pub struct NodeId {
+  bytes : Bytes
+}
+pub fn NodeId::bucket_index(Self, Self) -> Int32
+pub fn NodeId::from_bytes(Bytes) -> Self raise @spec.Refused
+pub fn NodeId::hex(Self) -> String
+pub fn NodeId::xor_distance(Self, Self) -> Bytes
+
+pub struct RoutingTable {
+  self_id : NodeId
+  k : Int32
+  buckets : Array[Array[CompactNode]]
+}
+pub fn RoutingTable::closest(Self, NodeId, Int32) -> Array[CompactNode]
+pub fn RoutingTable::len(Self) -> Int32
+pub fn RoutingTable::new(NodeId, k? : Int32) -> Self
+pub fn RoutingTable::upsert(Self, CompactNode) -> Bool
+
+// Type aliases
+
+// Traits

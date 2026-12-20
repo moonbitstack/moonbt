@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-mode="system" data-tz="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>moonbt Guide</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.svg" width="24" height="24" alt="">
+      <span>moon<b>bt</b></span>
+    </a>
+    <nav class="nav">
+      <a href="index.html" data-i18n="nav_home">Overview</a>
+      <a href="guide.html" class="active" data-i18n="nav_guide">Guide</a>
+      <a href="api.html" data-i18n="nav_api">API</a>
+      <a href="showcase.html" data-i18n="nav_workbench">Workbench</a>
+    </nav>
+    <div class="controls">
+      <button type="button" class="pill" id="lang-btn">ZH</button>
+      <button type="button" class="pill" id="theme-btn">Theme</button>
+      <select class="pill" id="tz-select" aria-label="Timezone">
+        <option value="auto">Local TZ</option>
+        <option value="UTC">UTC</option>
+        <option value="Asia/Shanghai">UTC+8</option>
+        <option value="Asia/Tokyo">UTC+9</option>
+        <option value="America/New_York">New York</option>
+      </select>
+    </div>
+  </header>
+  <main class="container">
+    <h1 data-i18n="guide_title">Guide</h1>
+    <p class="lead" data-i18n="guide_lead">Embed moonbt inside any socket or storage host without pulling libp2p or async runtime coupling.</p>
+    <div class="card" style="margin-top:24px">
+      <h2>Build and Verify a v1 Torrent</h2>
+      <pre data-lang="mbt">let payload = b"hello moonbt torrent payload!!"
+let raw = @meta.build_torrent_v1("hello.bin", payload[:], 16)
+let torrent = @meta.parse_torrent(raw[:])
+assert_eq(torrent.piece_count(), 2)
+assert_true(torrent.verify_piece_v1(0, payload[:16]))</pre>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Derive and Check BEP-42 DHT Node IDs</h2>
+      <pre data-lang="mbt">let ip = @moonip.Addr::parse("124.31.75.21")
+let nid = @dht.generate_node_id(ip, b'\x01')
+assert_true(@dht.verify_node_id(nid, ip))</pre>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h2>Architecture Boundaries</h2>
+      <p>Implement <code>PieceStore</code>, <code>DhtTransport</code>, <code>SwarmTransport</code>, and <code>PeerListener</code> in your runtime. <code>moonbt</code> remains pure Sans-IO across <code>native</code>, <code>wasm</code>, <code>wasm-gc</code>, and <code>js</code>.</p>
+    </div>
+  </main>
+  <footer class="footer">
+    <span>moonbitstack/moonbt · v0.0.1 · Apache-2.0</span>
+    <span id="clock-readout">--:--</span>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>

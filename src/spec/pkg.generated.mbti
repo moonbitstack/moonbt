@@ -1,0 +1,81 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonbt/spec"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonip",
+}
+
+// Values
+pub fn bytes_to_hex(BytesView) -> String
+
+pub fn hex_to_bytes(StringView) -> Bytes raise Refused
+
+pub let limits : Limits
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub(all) suberror Refused {
+  Malformed(at~ : Int32, detail~ : String)
+  Overflow(String)
+  LimitExceeded(limit~ : Int32, got~ : Int32)
+  OutOfBounds(offset~ : Int32, need~ : Int32, avail~ : Int32)
+  InvalidKeyOrder(at~ : Int32)
+  InvalidHash(String)
+  Unsupported(String)
+  BadState(String)
+  CheckFailed(String)
+  InvalidUrl(String)
+}
+pub impl Show for Refused
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum InfoHash {
+  V1(Bytes)
+  V2(Bytes)
+  Hybrid(Bytes, Bytes)
+}
+pub fn InfoHash::hex(Self) -> String
+pub fn InfoHash::trunc_20(Self) -> Bytes
+pub fn InfoHash::v1(Bytes) -> Self raise Refused
+pub fn InfoHash::v2(Bytes) -> Self raise Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Limits {
+  max_depth : Int32
+  max_bytes : Int32
+  max_items : Int32
+  max_pieces : Int32
+  max_packet : Int32
+}
+
+pub struct MemPieceStore {
+  pieces : Array[Bytes?]
+}
+pub fn MemPieceStore::new(Int32) -> Self
+pub impl PieceStore for MemPieceStore
+
+// Type aliases
+
+// Traits
+pub(open) trait DhtTransport {
+  fn send_packet(Self, @moonip.AddrPort, Bytes) -> Unit raise Refused
+}
+
+pub(open) trait PeerListener {
+  fn on_piece_verified(Self, Int32) -> Unit
+  fn on_peer_choked(Self, Bool) -> Unit
+}
+
+pub(open) trait PieceStore {
+  fn read_piece(Self, Int32) -> Bytes?
+  fn write_piece(Self, Int32, Bytes) -> Unit raise Refused
+  fn has_piece(Self, Int32) -> Bool
+  fn piece_count(Self) -> Int32
+}
+
+pub(open) trait SwarmTransport {
+  fn send_bytes(Self, Bytes) -> Unit raise Refused
+  fn close(Self) -> Unit
+}

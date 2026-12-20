@@ -1,0 +1,78 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonbt/utp"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonbt/spec",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum ConnState {
+  Idle
+  SynSent
+  SynRecv
+  Connected
+  FinSent
+  Reset
+  Closed
+}
+
+pub struct LedbatController {
+  target_us : Int64
+  mut base_delay_us : Int64
+  mut cwnd : Int64
+  min_cwnd : Int64
+  max_cwnd : Int64
+}
+pub fn LedbatController::new(initial_cwnd? : Int64, min_cwnd? : Int64, max_cwnd? : Int64, target_us? : Int64) -> Self
+pub fn LedbatController::on_ack(Self, Int64, Int64) -> Int64
+pub fn LedbatController::on_timeout(Self) -> Int64
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Packet {
+  packet_type : PacketType
+  version : Int32
+  extension : Int32
+  connection_id : Int32
+  timestamp_us : UInt32
+  timestamp_diff_us : UInt32
+  wnd_size : UInt32
+  seq_nr : Int32
+  ack_nr : Int32
+  sack : Bytes?
+  payload : Bytes
+}
+pub fn Packet::decode(BytesView) -> Self raise @spec.Refused
+pub fn Packet::encode(Self) -> Bytes
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PacketType {
+  Data
+  Fin
+  State
+  Reset
+  Syn
+}
+pub fn PacketType::code(Self) -> Int32
+pub fn PacketType::from_code(Int32) -> Self raise @spec.Refused
+
+pub struct UtpConn {
+  mut state : ConnState
+  recv_id : Int32
+  send_id : Int32
+  mut seq_nr : Int32
+  mut ack_nr : Int32
+  ledbat : LedbatController
+}
+pub fn UtpConn::make_syn(Self, UInt32) -> Packet
+pub fn UtpConn::new(Int32, initial_seq? : Int32) -> Self
+pub fn UtpConn::on_packet(Self, Packet, UInt32) -> Packet?
+
+// Type aliases
+
+// Traits

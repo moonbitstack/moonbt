@@ -1,0 +1,8 @@
+.git/
+_build/
+target/
+e2e/
+midscene_run/
+_e2e_report/
+node_modules/
+src/examples/

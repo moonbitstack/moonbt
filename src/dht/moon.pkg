@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonbt/bencode",
+  "moonbitstack/moonbt/spec",
+  "moonbitstack/mooncrypt/sum/crc32",
+  "moonbitstack/moonip",
+  "moonbitstack/moonvar/fixed",
+}

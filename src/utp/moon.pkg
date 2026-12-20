@@ -1,0 +1,5 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonbt/spec",
+  "moonbitstack/moonvar/fixed",
+}

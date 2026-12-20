@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitstack/moonbt/bencode",
+  "moonbitstack/moonbt/spec",
+  "moonbitstack/moonip",
+  "moonbitstack/moonurl",
+  "moonbitstack/moonvar/fixed",
+}

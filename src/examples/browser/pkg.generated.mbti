@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonbt/examples/browser"
+
+// Values
+pub fn demo_bencode(String) -> String
+
+pub fn demo_dht_bep42(String, Int32) -> String
+
+pub fn demo_meta(String, String, Int32) -> String
+
+pub fn demo_swarm_utp(Int32, Int32) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

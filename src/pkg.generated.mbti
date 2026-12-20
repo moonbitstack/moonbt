@@ -1,0 +1,90 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonbt"
+
+import {
+  "moonbitstack/moonbt/bencode",
+  "moonbitstack/moonbt/dht",
+  "moonbitstack/moonbt/meta",
+  "moonbitstack/moonbt/spec",
+  "moonbitstack/moonbt/tracker",
+  "moonbitstack/moonbt/utp",
+  "moonbitstack/moonbt/wire",
+}
+
+// Values
+pub fn build_torrent_v1(String, BytesView, Int32, announce? : String, is_private? : Bool) -> Bytes raise @spec.Refused
+
+pub fn bytes_to_hex(BytesView) -> String
+
+pub fn hex_to_bytes(StringView) -> Bytes raise @spec.Refused
+
+pub let limits : @spec.Limits
+
+pub fn merkle_root_v2(Array[Bytes]) -> Bytes raise @spec.Refused
+
+pub fn parse_magnet(StringView) -> @meta.MagnetUri raise @spec.Refused
+
+pub fn parse_torrent(BytesView) -> @meta.TorrentMeta raise @spec.Refused
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+pub using @tracker {type AnnounceReq}
+
+pub using @tracker {type AnnounceResp}
+
+pub using @bencode {type Value as BencodeValue}
+
+pub using @wire {type Bitfield}
+
+pub using @dht {type CompactNode}
+
+pub using @utp {type ConnState}
+
+pub using @tracker {type Event}
+
+pub using @meta {type FileEntry}
+
+pub using @wire {type Handshake}
+
+pub using @spec {type InfoHash}
+
+pub using @dht {type KrpcMessage}
+
+pub using @utp {type LedbatController}
+
+pub using @spec {type Limits}
+
+pub using @meta {type MagnetUri}
+
+pub using @spec {type MemPieceStore}
+
+pub using @wire {type Message}
+
+pub using @dht {type NodeId}
+
+pub using @utp {type Packet}
+
+pub using @utp {type PacketType}
+
+pub using @wire {type PeerSession}
+
+pub using @spec {type Refused}
+
+pub using @dht {type RoutingTable}
+
+pub using @meta {type TorrentMeta}
+
+pub using @utp {type UtpConn}
+
+pub using @spec {trait DhtTransport}
+
+pub using @spec {trait PeerListener}
+
+pub using @spec {trait PieceStore}
+
+pub using @spec {trait SwarmTransport}
+
+// Traits

@@ -1,0 +1,43 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonbt/bencode"
+
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/debug",
+  "moonbitstack/moonbt/spec",
+}
+
+// Values
+pub fn compare_bytes(BytesView, BytesView) -> Int32
+
+pub fn decode(BytesView, limits? : @spec.Limits, strict? : Bool) -> Value raise @spec.Refused
+
+pub fn decode_prefix(BytesView, limits? : @spec.Limits, strict? : Bool) -> (Value, Int32) raise @spec.Refused
+
+pub fn encode(Value) -> Bytes
+
+pub fn encode_to(@buffer.Buffer, Value) -> Unit
+
+pub fn slice_dict_value(BytesView, BytesView, limits? : @spec.Limits) -> BytesView? raise @spec.Refused
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Value {
+  Int(Int64)
+  Str(Bytes)
+  List(Array[Value])
+  Dict(Array[(Bytes, Value)])
+}
+pub fn Value::as_bytes(Self) -> Bytes?
+pub fn Value::as_dict(Self) -> Array[(Bytes, Self)]?
+pub fn Value::as_int(Self) -> Int64?
+pub fn Value::as_list(Self) -> Array[Self]?
+pub fn Value::as_string(Self) -> String?
+pub fn Value::get(Self, BytesView) -> Self?
+pub fn Value::get_str_key(Self, StringView) -> Self?
+
+// Type aliases
+
+// Traits

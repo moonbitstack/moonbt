@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonbt/laws"
+
+// Values
+pub fn law_bucket_index_bounds(Int32) -> Bool
+
+pub fn law_frame_len_non_negative(Int32, Int32) -> Bool
+
+pub fn law_ledbat_cwnd_bounds(Int64, Int64, Int64) -> Bool
+
+pub fn law_piece_digest_bounds(Int32, Int32, Int32) -> Bool
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

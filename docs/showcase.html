@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-mode="system" data-tz="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>moonbt Workbench</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.svg" width="24" height="24" alt="">
+      <span>moon<b>bt</b></span>
+    </a>
+    <nav class="nav">
+      <a href="index.html" data-i18n="nav_home">Overview</a>
+      <a href="guide.html" data-i18n="nav_guide">Guide</a>
+      <a href="api.html" data-i18n="nav_api">API</a>
+      <a href="showcase.html" class="active" data-i18n="nav_workbench">Workbench</a>
+    </nav>
+    <div class="controls">
+      <button type="button" class="pill" id="lang-btn">ZH</button>
+      <button type="button" class="pill" id="theme-btn">Theme</button>
+      <select class="pill" id="tz-select" aria-label="Timezone">
+        <option value="auto">Local TZ</option>
+        <option value="UTC">UTC</option>
+        <option value="Asia/Shanghai">UTC+8</option>
+        <option value="Asia/Tokyo">UTC+9</option>
+        <option value="America/New_York">New York</option>
+      </select>
+    </div>
+  </header>
+  <main class="container">
+    <h1 data-i18n="wb_title">Live Protocol Workbench</h1>
+    <p class="lead" data-i18n="wb_lead">Every button below runs the compiled MoonBit JS engine directly in your browser.</p>
+    <div class="workbench-grid">
+      <section class="card">
+        <h2>Bencode Codec</h2>
+        <div class="field">
+          <label for="bencode-in">Input (BEP-3)</label>
+          <input id="bencode-in" type="text" value="d3:bar4:spam3:fooi42ee">
+        </div>
+        <button type="button" class="btn primary" id="run-bencode" data-i18n="btn_bencode">Canonicalize Bencode</button>
+        <pre class="out" id="out-bencode">Ready.</pre>
+      </section>
+      <section class="card">
+        <h2>Torrent v1 &amp; Magnet</h2>
+        <div class="field">
+          <label for="meta-name">Name</label>
+          <input id="meta-name" type="text" value="sample.bin">
+        </div>
+        <div class="field">
+          <label for="meta-payload">Payload</label>
+          <input id="meta-payload" type="text" value="moonbt-difftest-sample-payload-2026">
+        </div>
+        <button type="button" class="btn primary" id="run-meta" data-i18n="btn_meta">Build v1 Torrent</button>
+        <pre class="out" id="out-meta">Ready.</pre>
+      </section>
+      <section class="card">
+        <h2>DHT BEP-42 NodeId</h2>
+        <div class="field">
+          <label for="dht-ip">IPv4 / IPv6 Address</label>
+          <input id="dht-ip" type="text" value="124.31.75.21">
+        </div>
+        <div class="field">
+          <label for="dht-rand">Seed Byte (0-255)</label>
+          <input id="dht-rand" type="number" value="1" min="0" max="255">
+        </div>
+        <button type="button" class="btn primary" id="run-bep42" data-i18n="btn_bep42">Derive BEP-42 NodeId</button>
+        <pre class="out" id="out-bep42">Ready.</pre>
+      </section>
+      <section class="card">
+        <h2>Peer Wire &amp; uTP LEDBAT</h2>
+        <div class="field">
+          <label for="utp-delay">Queuing Delay (ms)</label>
+          <input id="utp-delay" type="number" value="25" min="0" max="1000">
+        </div>
+        <div class="field">
+          <label for="utp-acked">Bytes Acked</label>
+          <input id="utp-acked" type="number" value="1500" min="0" max="65536">
+        </div>
+        <button type="button" class="btn primary" id="run-utp" data-i18n="btn_utp">Simulate Handshake &amp; LEDBAT</button>
+        <pre class="out" id="out-utp">Ready.</pre>
+      </section>
+    </div>
+  </main>
+  <footer class="footer">
+    <span>moonbitstack/moonbt · v0.0.1 · Apache-2.0</span>
+    <span id="clock-readout">--:--</span>
+  </footer>
+  <script src="assets/site.js"></script>
+  <script type="module">
+    import { demo_bencode, demo_meta, demo_dht_bep42, demo_swarm_utp } from "./engine/moonbt.js";
+
+    const fmt = (raw) => JSON.stringify(JSON.parse(raw), null, 2);
+
+    document.getElementById("run-bencode").addEventListener("click", () => {
+      document.getElementById("out-bencode").textContent = fmt(
+        demo_bencode(document.getElementById("bencode-in").value)
+      );
+    });
+    document.getElementById("run-meta").addEventListener("click", () => {
+      document.getElementById("out-meta").textContent = fmt(
+        demo_meta(
+          document.getElementById("meta-name").value,
+          document.getElementById("meta-payload").value,
+          16
+        )
+      );
+    });
+    document.getElementById("run-bep42").addEventListener("click", () => {
+      document.getElementById("out-bep42").textContent = fmt(
+        demo_dht_bep42(
+          document.getElementById("dht-ip").value,
+          Number(document.getElementById("dht-rand").value) || 0
+        )
+      );
+    });
+    document.getElementById("run-utp").addEventListener("click", () => {
+      document.getElementById("out-utp").textContent = fmt(
+        demo_swarm_utp(
+          Number(document.getElementById("utp-delay").value) || 0,
+          Number(document.getElementById("utp-acked").value) || 0
+        )
+      );
+    });
+  </script>
+</body>
+</html>

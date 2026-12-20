@@ -1,0 +1,145 @@
+name: Check and Test
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+      - main
+  schedule:
+    - cron: "23 4 1,16 * *"
+  workflow_dispatch:
+
+jobs:
+  build:
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        os: [ubuntu-26.04, macos-26, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install-unix
+        if: ${{ runner.os != 'Windows' }}
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: install-windows
+        if: ${{ runner.os == 'Windows' }}
+        run: |
+          Set-ExecutionPolicy RemoteSigned -Scope CurrentUser; irm https://cli.moonbitlang.com/install/powershell.ps1 | iex
+          "C:\Users\runneradmin\.moon\bin" | Out-File -FilePath $env:GITHUB_PATH -Append
+
+      - name: post install
+        run: |
+          moon version --all
+          moon update
+
+      - name: moon check
+        run: moon check --target all --deny-warn
+
+      - name: moon build
+        run: moon build --target all
+
+      - name: moon test (all backends)
+        run: moon test --target all
+
+      - name: examples run
+        if: runner.os == 'Linux'
+        run: |
+          moon run src/examples/01-swarm-e2e --target native > /dev/null
+
+      - name: lint (fmt is clean)
+        run: moon fmt && git diff --exit-code
+
+      - name: interfaces are up to date
+        run: moon info --target all && git diff --exit-code
+
+      - name: the skills are valid
+        if: runner.os == 'Linux'
+        run: |
+          for dir in docs/skills/*/; do
+            [ -f "$dir/SKILL.md" ] || continue
+            pipx run --spec skills-ref agentskills validate "$dir"
+          done
+
+      - name: the code in the docs compiles
+        if: runner.os == 'Linux'
+        run: python3 scripts/check_snippets.py
+
+      - name: the site matches its checks
+        if: runner.os == 'Linux'
+        run: |
+          python3 scripts/gen_api.py --check
+          python3 scripts/check_site.py
+
+  conformance:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: install z3
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq z3
+
+      - name: difftest and formal verification
+        run: |
+          moon update
+          python3 scripts/verify_difftest.py
+          moon prove src/laws
+          python3 -m venv .venv-conf
+          .venv-conf/bin/pip install -q z3-solver
+          .venv-conf/bin/python scripts/verify_formal.py
+          rm -rf .venv-conf
+
+  e2e:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: install moonbit
+        run: |
+          curl -fsSL https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: build browser engine
+        run: |
+          moon update
+          moon build --target js --release src/examples/browser
+          mkdir -p docs/engine
+          cp _build/js/release/build/examples/browser/browser.js docs/engine/moonbt.js
+
+      - name: install playwright and midscene
+        working-directory: e2e
+        run: |
+          npm install --no-audit --no-fund --no-package-lock
+          npx playwright install --with-deps chromium
+
+      - name: run black-box AI e2e suite
+        working-directory: e2e
+        env:
+          MIDSCENE_MODEL_BASE_URL: https://api.deepseek.com/v1
+          MIDSCENE_MODEL_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+          MIDSCENE_MODEL_NAME: deepseek-flash
+          MIDSCENE_MODEL_FAMILY: deepseek
+        run: npx playwright test

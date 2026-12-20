@@ -1,0 +1,54 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonbt/meta"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonbt/spec",
+}
+
+// Values
+pub fn build_torrent_v1(String, BytesView, Int32, announce? : String, is_private? : Bool) -> Bytes raise @spec.Refused
+
+pub fn merkle_root_v2(Array[Bytes]) -> Bytes raise @spec.Refused
+
+pub fn parse_magnet(StringView) -> MagnetUri raise @spec.Refused
+
+pub fn parse_torrent(BytesView) -> TorrentMeta raise @spec.Refused
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct FileEntry {
+  path : Array[String]
+  length : Int64
+  pieces_root : Bytes?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MagnetUri {
+  info_hash : @spec.InfoHash
+  display_name : String?
+  trackers : Array[String]
+  web_seeds : Array[String]
+}
+pub fn MagnetUri::to_string(Self) -> String
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TorrentMeta {
+  info_hash : @spec.InfoHash
+  name : String
+  announce : String?
+  announce_list : Array[Array[String]]
+  piece_length : Int64
+  pieces_v1 : Bytes?
+  files : Array[FileEntry]
+  total_length : Int64
+  is_private : Bool
+}
+pub fn TorrentMeta::piece_count(Self) -> Int32
+pub fn TorrentMeta::verify_piece_v1(Self, Int32, BytesView) -> Bool
+
+// Type aliases
+
+// Traits

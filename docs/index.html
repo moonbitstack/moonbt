@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-theme-mode="system" data-tz="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>moonbt — Sans-IO BitTorrent Protocol Stack</title>
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.svg" width="24" height="24" alt="">
+      <span>moon<b>bt</b></span>
+    </a>
+    <nav class="nav">
+      <a href="index.html" class="active" data-i18n="nav_home">Overview</a>
+      <a href="guide.html" data-i18n="nav_guide">Guide</a>
+      <a href="api.html" data-i18n="nav_api">API</a>
+      <a href="showcase.html" data-i18n="nav_workbench">Workbench</a>
+    </nav>
+    <div class="controls">
+      <button type="button" class="pill" id="lang-btn">ZH</button>
+      <button type="button" class="pill" id="theme-btn">Theme</button>
+      <select class="pill" id="tz-select" aria-label="Timezone">
+        <option value="auto">Local TZ</option>
+        <option value="UTC">UTC</option>
+        <option value="Asia/Shanghai">UTC+8</option>
+        <option value="Asia/Tokyo">UTC+9</option>
+        <option value="America/New_York">New York</option>
+      </select>
+    </div>
+  </header>
+  <main class="container">
+    <section class="hero">
+      <span class="eyebrow" data-i18n="hero_eyebrow">Sans-IO BitTorrent Stack</span>
+      <h1 data-i18n="hero_title">Deterministic swarm protocol for MoonBit.</h1>
+      <p class="lead" data-i18n="hero_lead">Strict Bencode, v1/v2 Merkle metadata, magnet URIs, HTTP/UDP trackers, Mainline DHT with BEP-42, Peer Wire/PEX, and uTP with LEDBAT congestion control across four build targets.</p>
+      <div class="actions">
+        <a class="btn primary" href="guide.html" data-i18n="cta_start">Read the guide</a>
+        <a class="btn" href="showcase.html" data-i18n="cta_try">Open workbench</a>
+      </div>
+    </section>
+    <section class="metrics">
+      <div class="metric"><div class="k">Version</div><div class="v">0.0.1</div></div>
+      <div class="metric"><div class="k">Packages</div><div class="v">8</div></div>
+      <div class="metric"><div class="k">Targets</div><div class="v">4</div></div>
+      <div class="metric"><div class="k">BEP Coverage</div><div class="v">3 / 15 / 29 / 42 / 52</div></div>
+    </section>
+    <section class="grid">
+      <article class="card">
+        <h2>Bencode &amp; Metadata</h2>
+        <p>Strict dictionary key ordering, bounded nesting limits, `.torrent` v1 SHA-1 pieces, BEP-52 SHA-256 Merkle trees, and `magnet:` URIs parsed through `moonurl`.</p>
+      </article>
+      <article class="card">
+        <h2>Tracker &amp; Mainline DHT</h2>
+        <p>HTTP/HTTPS and BEP-15 UDP tracker framing, compact v4/v6 peers via `moonip`, `k = 8` Kademlia routing tables, KRPC codec, and BEP-42 CRC32C IP binding.</p>
+      </article>
+      <article class="card">
+        <h2>Peer Wire &amp; uTP</h2>
+        <p>68-byte handshakes, framed messages, BEP-10/11 `ut_pex`, rarest-first selection, BEP-29 20-byte uTP headers with SACK, and LEDBAT congestion control.</p>
+      </article>
+      <article class="card">
+        <h2>Verified Core</h2>
+        <p>Differential checks against independent BEP vectors, Z3 SMT invariants, real mutation verification, and zero async or libp2p dependency coupling.</p>
+      </article>
+    </section>
+  </main>
+  <footer class="footer">
+    <span>moonbitstack/moonbt · v0.0.1 · Apache-2.0</span>
+    <span id="clock-readout">--:--</span>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>

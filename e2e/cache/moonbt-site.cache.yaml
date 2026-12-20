@@ -1,0 +1,42 @@
+midsceneVersion: 1.17.7
+cacheId: moonbt-site
+caches:
+  - type: plan
+    prompt: Click the Workbench navigation link
+    yamlWorkflow: |
+      tasks:
+        - name: Click the Workbench navigation link
+          flow:
+            - aiTap: ''
+              locate: the Workbench navigation link in the top navigation bar
+  - type: plan
+    prompt: Click the Derive BEP-42 NodeId button
+    yamlWorkflow: |
+      tasks:
+        - name: Click the Derive BEP-42 NodeId button
+          flow:
+            - aiTap: ''
+              locate: the "Derive BEP-42 NodeId" button in the DHT BEP-42 NodeId card
+  - type: plan
+    prompt: Click the Simulate Handshake & LEDBAT button
+    yamlWorkflow: |
+      tasks:
+        - name: Click the Simulate Handshake & LEDBAT button
+          flow:
+            - aiTap: ''
+              locate: the "Simulate Handshake & LEDBAT" button
+  - type: locate
+    prompt: the Workbench navigation link in the top navigation bar
+    cache:
+      xpaths:
+        - /html/body/header[1]/nav[1]/a[normalize-space()="Workbench"]
+  - type: locate
+    prompt: the "Derive BEP-42 NodeId" button in the DHT BEP-42 NodeId card
+    cache:
+      xpaths:
+        - /html/body/main[1]/div[1]/section[3]/button[normalize-space()="Derive BEP-42 NodeId"]
+  - type: locate
+    prompt: the "Simulate Handshake & LEDBAT" button
+    cache:
+      xpaths:
+        - /html/body/main[1]/div[1]/section[4]/button[normalize-space()="Simulate Handshake & LEDBAT"]

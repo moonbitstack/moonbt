@@ -1,0 +1,69 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moonbt/tracker"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonbt/spec",
+  "moonbitstack/moonip",
+}
+
+// Values
+pub fn build_http_announce_query(AnnounceReq) -> String raise @spec.Refused
+
+pub fn decode_compact_v4(BytesView) -> Array[@moonip.AddrPort] raise @spec.Refused
+
+pub fn decode_compact_v6(BytesView) -> Array[@moonip.AddrPort] raise @spec.Refused
+
+pub fn decode_udp_announce_resp(BytesView) -> (UInt32, AnnounceResp) raise @spec.Refused
+
+pub fn decode_udp_connect_resp(BytesView) -> (UInt32, UInt64) raise @spec.Refused
+
+pub fn encode_compact_v4(Array[@moonip.AddrPort]) -> Bytes
+
+pub fn encode_udp_announce_req(UInt64, UInt32, AnnounceReq) -> Bytes raise @spec.Refused
+
+pub fn encode_udp_connect_req(UInt32) -> Bytes
+
+pub fn parse_http_announce_response(BytesView) -> AnnounceResp raise @spec.Refused
+
+pub let udp_protocol_id : UInt64
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct AnnounceReq {
+  info_hash : Bytes
+  peer_id : Bytes
+  port : Int32
+  uploaded : Int64
+  downloaded : Int64
+  left : Int64
+  event : Event
+  compact : Bool
+  numwant : Int32
+  key : UInt32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct AnnounceResp {
+  interval : Int32
+  complete : Int32
+  incomplete : Int32
+  peers : Array[@moonip.AddrPort]
+  failure_reason : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum Event {
+  None
+  Completed
+  Started
+  Stopped
+}
+pub fn Event::http_name(Self) -> String?
+pub fn Event::udp_code(Self) -> UInt32
+
+// Type aliases
+
+// Traits

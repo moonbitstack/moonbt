@@ -1,0 +1,17 @@
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitstack/moonbt/bencode",
+  "moonbitstack/moonbt/dht",
+  "moonbitstack/moonbt/meta",
+  "moonbitstack/moonbt/spec",
+  "moonbitstack/moonbt/tracker",
+  "moonbitstack/moonbt/utp",
+  "moonbitstack/moonbt/wire",
+  "moonbitstack/moonip",
+}
+
+options(
+  link: { "js": { "format": "esm" } },
+)
+
+pkgtype(kind: "foreign_library")
