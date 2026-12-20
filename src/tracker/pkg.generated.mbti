@@ -14,11 +14,15 @@ pub fn decode_compact_v4(BytesView) -> Array[@moonip.AddrPort] raise @spec.Refus
 
 pub fn decode_compact_v6(BytesView) -> Array[@moonip.AddrPort] raise @spec.Refused
 
+pub fn decode_http_announce_wire(BytesView) -> AnnounceResp raise @spec.Refused
+
 pub fn decode_udp_announce_resp(BytesView) -> (UInt32, AnnounceResp) raise @spec.Refused
 
 pub fn decode_udp_connect_resp(BytesView) -> (UInt32, UInt64) raise @spec.Refused
 
 pub fn encode_compact_v4(Array[@moonip.AddrPort]) -> Bytes
+
+pub fn encode_http_announce_request(String, String, AnnounceReq, user_agent? : String) -> Bytes raise @spec.Refused
 
 pub fn encode_udp_announce_req(UInt64, UInt32, AnnounceReq) -> Bytes raise @spec.Refused
 

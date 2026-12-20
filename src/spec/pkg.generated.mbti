@@ -4,14 +4,21 @@ package "moonbitstack/moonbt/spec"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moonip",
+  "moonbitstack/moonnet/vfs",
 }
 
 // Values
+pub fn build_tracker_net_request(String, String) -> @moonbitstack/moonnet/spec.Request
+
 pub fn bytes_to_hex(BytesView) -> String
 
 pub fn hex_to_bytes(StringView) -> Bytes raise Refused
 
+pub fn is_peer_ip_literal(StringView) -> Bool
+
 pub let limits : Limits
+
+pub fn parse_peer_host(StringView) -> @moonip.Addr?
 
 // Errors
 #derive(Eq, @debug.Debug)
@@ -55,6 +62,14 @@ pub struct MemPieceStore {
 }
 pub fn MemPieceStore::new(Int32) -> Self
 pub impl PieceStore for MemPieceStore
+
+pub struct VfsPieceStore {
+  fs : &@vfs.Fs
+  dir : String
+  count : Int32
+}
+pub fn VfsPieceStore::new(&@vfs.Fs, String, Int32) -> Self raise Refused
+pub impl PieceStore for VfsPieceStore
 
 // Type aliases
 

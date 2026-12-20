@@ -1,10 +1,12 @@
 name = "moonbitstack/moonbt"
 
-version = "0.0.1"
+version = "0.0.2"
 
 import {
   "moonbitstack/mooncrypt@0.5.4",
+  "moonbitstack/moonhttp@0.16.4",
   "moonbitstack/moonip@0.2.3",
+  "moonbitstack/moonnet@0.4.2",
   "moonbitstack/moonurl@0.3.4",
   "moonbitstack/moonvar@0.3.5",
 }

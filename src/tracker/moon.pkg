@@ -3,6 +3,8 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonbt/bencode",
   "moonbitstack/moonbt/spec",
+  "moonbitstack/moonhttp/header",
+  "moonbitstack/moonhttp/http1",
   "moonbitstack/moonip",
   "moonbitstack/moonurl",
   "moonbitstack/moonvar/fixed",

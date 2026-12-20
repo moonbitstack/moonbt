@@ -337,3 +337,78 @@ pub fn decode_udp_announce_resp(
     },
   )
 }
+
+///|
+/// Encode a BEP-3 HTTP/1.1 tracker announce GET request via `@moonhttp/http1`.
+pub fn encode_http_announce_request(
+  host : String,
+  path : String,
+  req : AnnounceReq,
+  user_agent~ : String = "moonbt/0.0.2",
+) -> Bytes raise @spec.Refused {
+  let query = build_http_announce_query(req)
+  let target = if path.contains("?") {
+    path + "&" + query
+  } else {
+    path + "?" + query
+  }
+  let http_req = @http1.Request::of(
+    "GET",
+    target,
+    host~,
+    fields=[
+      @header.Header::of("User-Agent", user_agent),
+      @header.Header::of("Accept", "application/x-bittorrent"),
+    ],
+    keep_alive=false,
+  )
+  http_req.encode()
+}
+
+///|
+/// Decode an HTTP/1.1 tracker announce response wire buffer via `@moonhttp/http1`.
+/// Handles `Content-Length`, `Transfer-Encoding: chunked`, and close-delimited bodies.
+pub fn decode_http_announce_wire(
+  raw : BytesView,
+) -> AnnounceResp raise @spec.Refused {
+  let (resp, consumed) = @http1.response(raw, verb="GET") catch {
+    e => raise @spec.Refused::Malformed(at=0, detail=Show::to_string(e))
+  }
+  if resp.status != 200 {
+    raise @spec.Refused::BadState(
+      "tracker returned HTTP status " + resp.status.to_string(),
+    )
+  }
+  let body_view = raw[consumed:]
+  let payload : BytesView = match resp.body {
+    @http1.Body::Sized(n) => {
+      if body_view.length() < n {
+        raise @spec.Refused::OutOfBounds(
+          offset=consumed,
+          need=n,
+          avail=body_view.length(),
+        )
+      }
+      body_view[:n]
+    }
+    @http1.Body::Chunked => {
+      let buf = Buffer()
+      let mut rem = body_view
+      while true {
+        let ch = @http1.chunked(rem) catch {
+          e => raise @spec.Refused::Malformed(at=0, detail=Show::to_string(e))
+        }
+        match ch {
+          @http1.Chunk::Piece(data, adv) => {
+            buf.write_bytesview(data)
+            rem = rem[adv:]
+          }
+          @http1.Chunk::Done(_, _) => break
+        }
+      }
+      buf.to_bytes()[:]
+    }
+    @http1.Body::Closed | @http1.Body::Empty => body_view
+  }
+  parse_http_announce_response(payload)
+}

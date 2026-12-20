@@ -5,26 +5,36 @@ import {
   "moonbitstack/moonbt/bencode",
   "moonbitstack/moonbt/dht",
   "moonbitstack/moonbt/meta",
-  "moonbitstack/moonbt/spec",
   "moonbitstack/moonbt/tracker",
   "moonbitstack/moonbt/utp",
   "moonbitstack/moonbt/wire",
+  "moonbitstack/moonip",
 }
 
 // Values
-pub fn build_torrent_v1(String, BytesView, Int32, announce? : String, is_private? : Bool) -> Bytes raise @spec.Refused
+pub fn build_torrent_v1(String, BytesView, Int32, announce? : String, is_private? : Bool) -> Bytes raise @moonbitstack/moonbt/spec.Refused
+
+pub fn build_tracker_net_request(String, String) -> @moonbitstack/moonnet/spec.Request
 
 pub fn bytes_to_hex(BytesView) -> String
 
-pub fn hex_to_bytes(StringView) -> Bytes raise @spec.Refused
+pub fn decode_http_announce_wire(BytesView) -> @tracker.AnnounceResp raise @moonbitstack/moonbt/spec.Refused
 
-pub let limits : @spec.Limits
+pub fn encode_http_announce_request(String, String, @tracker.AnnounceReq, user_agent? : String) -> Bytes raise @moonbitstack/moonbt/spec.Refused
 
-pub fn merkle_root_v2(Array[Bytes]) -> Bytes raise @spec.Refused
+pub fn hex_to_bytes(StringView) -> Bytes raise @moonbitstack/moonbt/spec.Refused
 
-pub fn parse_magnet(StringView) -> @meta.MagnetUri raise @spec.Refused
+pub fn is_peer_ip_literal(StringView) -> Bool
 
-pub fn parse_torrent(BytesView) -> @meta.TorrentMeta raise @spec.Refused
+pub let limits : @moonbitstack/moonbt/spec.Limits
+
+pub fn merkle_root_v2(Array[Bytes]) -> Bytes raise @moonbitstack/moonbt/spec.Refused
+
+pub fn parse_magnet(StringView) -> @meta.MagnetUri raise @moonbitstack/moonbt/spec.Refused
+
+pub fn parse_peer_host(StringView) -> @moonip.Addr?
+
+pub fn parse_torrent(BytesView) -> @meta.TorrentMeta raise @moonbitstack/moonbt/spec.Refused
 
 // Errors
 
@@ -49,17 +59,17 @@ pub using @meta {type FileEntry}
 
 pub using @wire {type Handshake}
 
-pub using @spec {type InfoHash}
+pub using @moonbitstack/moonbt/spec {type InfoHash}
 
 pub using @dht {type KrpcMessage}
 
 pub using @utp {type LedbatController}
 
-pub using @spec {type Limits}
+pub using @moonbitstack/moonbt/spec {type Limits}
 
 pub using @meta {type MagnetUri}
 
-pub using @spec {type MemPieceStore}
+pub using @moonbitstack/moonbt/spec {type MemPieceStore}
 
 pub using @wire {type Message}
 
@@ -71,7 +81,7 @@ pub using @utp {type PacketType}
 
 pub using @wire {type PeerSession}
 
-pub using @spec {type Refused}
+pub using @moonbitstack/moonbt/spec {type Refused}
 
 pub using @dht {type RoutingTable}
 
@@ -79,12 +89,14 @@ pub using @meta {type TorrentMeta}
 
 pub using @utp {type UtpConn}
 
-pub using @spec {trait DhtTransport}
+pub using @moonbitstack/moonbt/spec {type VfsPieceStore}
 
-pub using @spec {trait PeerListener}
+pub using @moonbitstack/moonbt/spec {trait DhtTransport}
 
-pub using @spec {trait PieceStore}
+pub using @moonbitstack/moonbt/spec {trait PeerListener}
 
-pub using @spec {trait SwarmTransport}
+pub using @moonbitstack/moonbt/spec {trait PieceStore}
+
+pub using @moonbitstack/moonbt/spec {trait SwarmTransport}
 
 // Traits

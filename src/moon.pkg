@@ -18,5 +18,7 @@ import {
   "moonbitstack/moonbt/tracker",
   "moonbitstack/moonbt/utp",
   "moonbitstack/moonbt/wire",
+  "moonbitstack/moonhttp/http1",
   "moonbitstack/moonip",
+  "moonbitstack/moonnet/vfs",
 } for "test"

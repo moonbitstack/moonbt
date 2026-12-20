@@ -274,3 +274,95 @@ test "facade re-exports compile cleanly" {
   )
   assert_eq(@moonbt.PieceStore::piece_count(st), 2)
 }
+
+///|
+test "moonhttp tracker wire framing and moonnet VfsPieceStore" {
+  let ih = Bytes::make(20, b'\x11')
+  let pid = Bytes::make(20, b'\x22')
+  let req : @tracker.AnnounceReq = {
+    info_hash: ih,
+    peer_id: pid,
+    port: 6881,
+    uploaded: 0L,
+    downloaded: 0L,
+    left: 512L,
+    event: @tracker.Event::Started,
+    compact: true,
+    numwant: 30,
+    key: 9U,
+  }
+  let raw_req = @tracker.encode_http_announce_request(
+    "tracker.example", "/announce", req,
+  )
+  let (parsed_req, _) = @http1.request(raw_req[:])
+  assert_eq(parsed_req.verb, "GET")
+  assert_true(parsed_req.target.has_prefix("/announce?info_hash="))
+  assert_true(parsed_req.target.contains("event=started"))
+
+  let peer = @moonip.AddrPort::parse("198.51.100.9:51413")
+  let body = @bencode.encode(
+    @bencode.Value::Dict([
+      (b"complete", @bencode.Value::Int(7L)),
+      (b"incomplete", @bencode.Value::Int(2L)),
+      (b"interval", @bencode.Value::Int(900L)),
+      (b"peers", @bencode.Value::Str(@tracker.encode_compact_v4([peer]))),
+    ]),
+  )
+  // Content-Length 200 response
+  let head = "HTTP/1.1 200 OK\r\nContent-Length: \{body.length()}\r\nConnection: close\r\n\r\n"
+  let buf_cl = Buffer()
+  buf_cl.write_bytesview(@utf8.encode(head)[:])
+  buf_cl.write_bytesview(body[:])
+  let resp_cl = @tracker.decode_http_announce_wire(buf_cl.to_bytes()[:])
+  assert_eq(resp_cl.complete, 7)
+  assert_eq(resp_cl.peers, [peer])
+
+  // Chunked 200 response
+  let buf_ch = Buffer()
+  buf_ch.write_bytesview(
+    @utf8.encode(
+      "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n",
+    )[:],
+  )
+  buf_ch.write_bytesview(@http1.chunk(body[:12])[:])
+  buf_ch.write_bytesview(@http1.chunk(body[12:])[:])
+  buf_ch.write_bytesview(@http1.last_chunk()[:])
+  let resp_ch = @tracker.decode_http_announce_wire(buf_ch.to_bytes()[:])
+  assert_eq(resp_ch.interval, 900)
+  assert_eq(resp_ch.peers, [peer])
+
+  // Non-200 status refused
+  let err_wire = @utf8.encode(
+    "HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n\r\n",
+  )
+  let err_res : Result[@tracker.AnnounceResp, @spec.Refused] = Ok(
+    @tracker.decode_http_announce_wire(err_wire[:]),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(err_res is Err(@spec.Refused::BadState(_)))
+
+  // VfsPieceStore over @vfs.MemFs
+  let fs = @vfs.MemFs::new()
+  let store = @spec.VfsPieceStore::new(fs, "/pieces", 3)
+  assert_eq(@spec.PieceStore::piece_count(store), 3)
+  assert_false(@spec.PieceStore::has_piece(store, 0))
+  assert_eq(@spec.PieceStore::read_piece(store, 0), None)
+  @spec.PieceStore::write_piece(store, 1, b"chunk-one")
+  assert_true(@spec.PieceStore::has_piece(store, 1))
+  assert_eq(@spec.PieceStore::read_piece(store, 1), Some(b"chunk-one"))
+  let oob : Result[Unit, @spec.Refused] = Ok(
+    @spec.PieceStore::write_piece(store, 5, b"x"),
+  ) catch {
+    e => Err(e)
+  }
+  assert_true(oob is Err(@spec.Refused::OutOfBounds(_)))
+
+  // @moonnet/spec peer host & tracker request helpers
+  assert_true(@moonbt.is_peer_ip_literal("198.51.100.9"))
+  assert_false(@moonbt.is_peer_ip_literal("tracker.example"))
+  assert_true(@moonbt.parse_peer_host("198.51.100.9") is Some(_))
+  let nreq = @moonbt.build_tracker_net_request("/announce", "tracker.example")
+  assert_eq(nreq.verb, "GET")
+  assert_eq(nreq.field("Host"), Some("tracker.example"))
+}

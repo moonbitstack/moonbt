@@ -4,13 +4,17 @@ pub using @spec {
   type Limits,
   type MemPieceStore,
   type Refused,
+  type VfsPieceStore,
   trait DhtTransport,
   trait PeerListener,
   trait PieceStore,
   trait SwarmTransport,
+  build_tracker_net_request,
   bytes_to_hex,
   hex_to_bytes,
+  is_peer_ip_literal,
   limits,
+  parse_peer_host,
 }
 
 ///|
@@ -28,7 +32,13 @@ pub using @meta {
 }
 
 ///|
-pub using @tracker {type AnnounceReq, type AnnounceResp, type Event}
+pub using @tracker {
+  type AnnounceReq,
+  type AnnounceResp,
+  type Event,
+  decode_http_announce_wire,
+  encode_http_announce_request,
+}
 
 ///|
 pub using @dht {

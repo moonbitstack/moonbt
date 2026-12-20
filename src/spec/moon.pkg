@@ -1,4 +1,6 @@
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moonip",
+  "moonbitstack/moonnet/spec" @netspec,
+  "moonbitstack/moonnet/vfs",
 }
