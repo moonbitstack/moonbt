@@ -1,6 +1,6 @@
 name = "moonbitstack/moonbt"
 
-version = "0.0.3"
+version = "0.1.0"
 
 import {
   "moonbitstack/mooncrypt@0.5.5",
@@ -28,7 +28,9 @@ keywords = [
   "tracker",
   "p2p",
   "sans-io",
-  "moonbit",
+  "libtorrent",
+  "librqbit",
+  "anacrolix-torrent",
 ]
 
 description = "Sans-IO BitTorrent protocol stack (Bencode, v1/v2 meta, Magnet, HTTP/UDP Tracker, Mainline DHT/BEP-42, Peer Wire/PEX, uTP/LEDBAT) for MoonBit."
