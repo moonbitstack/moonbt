@@ -41,6 +41,7 @@ jobs:
           moon update
 
       - name: four-target gate (wasm, wasm-gc, js, native)
+        shell: bash
         run: |
           set -e
           for target in wasm wasm-gc js native; do
