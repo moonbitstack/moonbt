@@ -6,9 +6,9 @@
     </linearGradient>
   </defs>
   <rect x="2.5" y="2.5" width="59" height="59" rx="14" fill="url(#mb-paper)" stroke="#122B24" stroke-width="1.7"/>
-  <g stroke="#1F3D2B" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M33.5 23 V19.2 A7.9 7.9 0 0 0 25.6 11.3 H20.2 A7.9 7.9 0 0 0 12.3 19.2 V44.8 A7.9 7.9 0 0 0 20.2 52.7 H25.6 A7.9 7.9 0 0 0 33.5 44.8 V32"/>
-    <path d="M12.3 32 H51.7"/>
-    <path d="M42.9 15.3 V45.2 A7.5 7.5 0 0 0 50.4 52.7 H51.2"/>
+  <g stroke="#1F3D2B" stroke-width="4.59" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30.37 22.81 V14.84 A4.74 4.74 0 0 0 25.63 10.10 H14.73 A4.74 4.74 0 0 0 9.99 14.84 V49.16 A4.74 4.74 0 0 0 14.73 53.90 H25.63 A4.74 4.74 0 0 0 30.37 49.16 V31.99"/>
+    <path d="M9.99 31.99 H54.01"/>
+    <path d="M43.90 25.30 V49.16 A4.74 4.74 0 0 0 48.64 53.90 H54.01"/>
   </g>
 </svg>
