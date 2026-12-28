@@ -40,14 +40,16 @@ jobs:
           moon version --all
           moon update
 
-      - name: moon check
-        run: moon check --target all --deny-warn
-
-      - name: moon build
-        run: moon build --target all
-
-      - name: moon test (all backends)
-        run: moon test --target all
+      - name: four-target gate (wasm, wasm-gc, js, native)
+        run: |
+          set -e
+          for target in wasm wasm-gc js native; do
+            echo "::group::target $target"
+            moon check --target "$target" --deny-warn
+            moon build --target "$target"
+            moon test --target "$target"
+            echo "::endgroup::"
+          done
 
       - name: examples run
         if: runner.os == 'Linux'

@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>moonbt — Seed Clock · Riso Edition</title>
+  <meta name="description" content="A five-ring germination dial for moonbt: one 360-degree turn through Bencode, Meta v1/v2, Mainline DHT, Peer Wire and uTP/LEDBAT.">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/clock.css">
+  <script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.classList.add("js");</script>
+</head>
+<body class="clock-page">
+<div class="grain" aria-hidden="true"></div>
+<div class="fbar" aria-hidden="true"><div class="thumb" id="fthumb"></div></div>
+
+<div class="crop tl"></div><div class="crop tr"></div><div class="crop bl"></div><div class="crop br"></div>
+
+<main>
+  <!-- ================= HERO ================= -->
+  <section class="page poster" id="poster">
+    <div class="poster-top">
+      <div class="p-tag">
+        <svg class="egg-mark" viewBox="0 0 44 44" width="30" height="30" aria-hidden="true">
+          <circle cx="22" cy="22" r="17" fill="none" stroke="var(--ink)" stroke-width="4.5"/>
+          <path d="M22 5 A17 17 0 0 1 39 22" fill="none" stroke="#EC5B3F" stroke-width="4.5"/>
+          <circle cx="22" cy="22" r="10.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2"/>
+          <path d="M22 29 C17.5 26.6 16.4 21.8 18.2 18.6 C19.7 16 22 14.6 22 11.8 C22 14.6 24.3 16 25.8 18.6 C27.6 21.8 26.5 26.6 22 29 Z" fill="#EC5B3F" stroke="var(--ink)" stroke-width="1.6"/>
+          <path d="M22 26.4 V15.4" stroke="var(--paper)" stroke-width="1" opacity=".8"/>
+        </svg>
+        <span class="pill">Riso edition</span>
+        <span class="plain">Seed clock</span>
+      </div>
+      <div class="p-right">
+        <div class="mode-switch" role="group" aria-label="Colour theme">
+          <button type="button" data-mode="light" aria-pressed="false">Day</button>
+          <button type="button" data-mode="dark" aria-pressed="false">Night</button>
+        </div>
+        <a class="back-link" href="index.html">Back to archive</a>
+      </div>
+    </div>
+
+    <div class="poster-main">
+      <div class="poster-left">
+        <span class="kicker">moonbt · the easter egg page</span>
+        <h1 class="p-title">
+          <span class="line seedline">a seed
+            <svg class="sprout" viewBox="0 0 60 74" aria-hidden="true">
+              <path d="M30 72 C29 56 30 44 30 32" fill="none" stroke="var(--ink)" stroke-width="3.4" stroke-linecap="round"/>
+              <path d="M30 44 C18 42 8 32 6 18 C20 20 30 30 32 44 Z" fill="#F2B84B" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M32 36 C42 30 54 24 58 10 C44 12 34 22 30 34 Z" fill="#EC5B3F" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>
+            </svg>
+          </span>
+          <span class="line">keeps</span>
+          <span class="line time">time<span class="dot">.</span></span>
+        </h1>
+        <p class="p-lead">
+          Five protocol rings, one turn. <b>moonbt</b> is a sans-IO BitTorrent stack for MoonBit:
+          strict Bencode, v1/v2 Merkle metadata, Mainline DHT with BEP-42, Peer Wire with PEX,
+          and uTP with LEDBAT. Every ring keeps its own time — turn the dial to read one.
+        </p>
+        <div class="p-actions">
+          <a class="btn ink" href="#rings">Read the five rings</a>
+          <a class="btn ghost" href="#press">Press sheet</a>
+        </div>
+        <div class="p-facts">
+          <span><b>8</b> packages</span>
+          <span><b>4</b> targets</span>
+          <span><b>0</b> sockets</span>
+          <span><b>5</b> rings</span>
+        </div>
+      </div>
+
+      <div class="dial-col">
+        <div class="dial-wrap" id="dial-wrap">
+          <svg id="dial-svg" viewBox="0 0 640 640" role="group" aria-label="Germination dial: five protocol rings">
+            <defs>
+              <pattern id="halftone" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+                <circle cx="1.7" cy="1.7" r="1.15" fill="var(--paper)" opacity=".24"/>
+              </pattern>
+              <path id="ringTextPath" d="M 320 17 A 303 303 0 0 1 320 623 A 303 303 0 0 1 320 17" fill="none"/>
+            </defs>
+            <circle cx="320" cy="320" r="314" fill="none" stroke="var(--ink)" stroke-width="1.2" opacity=".45"/>
+            <circle cx="320" cy="320" r="294" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+            <circle cx="320" cy="320" r="266" fill="none" stroke="var(--ink)" stroke-width="1" opacity=".55"/>
+            <circle cx="320" cy="320" r="303" fill="none" stroke="var(--paper)" stroke-width="13" opacity=".85"/>
+            <text font-family="'Space Mono',monospace" font-weight="700" font-size="10.2" letter-spacing="2.6" fill="var(--ink)">
+              <textPath href="#ringTextPath" startOffset="0">MOONBT · SANS-IO BITTORRENT STACK · EIGHT PACKAGES · FOUR TARGETS · BEP 3 · 15 · 29 · 42 · 52 · MOONBT · SANS-IO BITTORRENT STACK · EIGHT PACKAGES · FOUR TARGETS · BEP 3 · 15 · 29 · 42 · 52 · </textPath>
+            </text>
+            <g id="ticks"></g>
+            <g id="sectors"></g>
+            <g id="rims"></g>
+            <g id="labels"></g>
+            <g id="hand">
+              <path d="M320 30 L327 44 H313 Z" fill="#EC5B3F" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="320" cy="53" r="6.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2"/>
+              <circle cx="320" cy="53" r="2.4" fill="#EC5B3F"/>
+            </g>
+          </svg>
+
+          <div class="dial-centre" id="dial-centre" aria-live="polite">
+            <div class="dc-top"><span class="dc-no" id="dc-no">01</span><span class="dc-bep" id="dc-bep">BEP 3</span></div>
+            <div class="dc-name" id="dc-name">Bencode</div>
+            <p class="dc-desc" id="dc-desc">Strict grammar: canonical key order, no leading zeros, bounded depth. Refuse, never repair.</p>
+            <div class="dc-foot">click a ring sector</div>
+          </div>
+        </div>
+        <div class="dial-caption"><span>Fig. 1 — germination dial, 5 rings / 360°</span><span>turn clockwise ›</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TICKER ================= -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track" id="ticker-track">
+      <span>A seed keeps time <i>·</i> BEP 3 <em>·</em> BEP 15 <em>·</em> BEP 29 <em>·</em> BEP 42 <em>·</em> BEP 52 <i>·</i> eight packages <i>·</i> four targets <i>·</i> zero sockets <i>·</i> no libp2p inside <i>·</i>&nbsp;</span>
+    </div>
+  </div>
+
+  <!-- ================= RINGS ================= -->
+  <section class="page turns" id="rings">
+    <div class="sec-top">
+      <div>
+        <span class="kicker">Five rings of the dial</span>
+        <h2>One turn, <em>five rings.</em></h2>
+      </div>
+      <p>Every ring is a package with its own conformance vectors. Click a band to turn the dial to that ring — or click the sectors directly, or run all five for real in the <a href="showcase.html" style="border-bottom:1.5px solid currentColor;">workbench</a>.</p>
+    </div>
+
+    <div class="bands" id="bands">
+      <button class="band c-pine" data-i="0" type="button">
+        <span class="b-top"><span>Ring 01</span><span>BEP 3</span></span>
+        <span class="b-name">Bencode</span>
+        <span class="b-desc">Strict decoder &amp; canonical encoder. Key order, no leading zeros, bounded depth and size.</span>
+        <span class="b-no">01</span>
+      </button>
+      <button class="band c-tomato" data-i="1" type="button">
+        <span class="b-top"><span>Ring 02</span><span>BEP 3 · 52</span></span>
+        <span class="b-name">Meta v1 / v2</span>
+        <span class="b-desc">SHA-1 pieces, SHA-256 Merkle root, hybrid torrents and magnet URIs through moonurl.</span>
+        <span class="b-no">02</span>
+      </button>
+      <button class="band c-butter" data-i="2" type="button">
+        <span class="b-top"><span>Ring 03</span><span>BEP 5 · 42</span></span>
+        <span class="b-name">Mainline DHT</span>
+        <span class="b-desc">k = 8 routing table, XOR metric, KRPC codec and CRC32C node IDs bound to the host IP.</span>
+        <span class="b-no">03</span>
+      </button>
+      <button class="band c-pine" data-i="3" type="button">
+        <span class="b-top"><span>Ring 04</span><span>BEP 3 · 10 · 11</span></span>
+        <span class="b-name">Peer Wire</span>
+        <span class="b-desc">68-byte handshake, bitfield, rarest-first picker, ut_pex gossip and frame codecs.</span>
+        <span class="b-no">04</span>
+      </button>
+      <button class="band c-tomato" data-i="4" type="button">
+        <span class="b-top"><span>Ring 05</span><span>BEP 29</span></span>
+        <span class="b-name">uTP / LEDBAT</span>
+        <span class="b-desc">20-byte header, SACK extension, congestion control steered to a 100 ms delay target.</span>
+        <span class="b-no">05</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- ================= PRESS ================= -->
+  <section class="page press" id="press">
+    <div class="press-grid">
+      <div>
+        <span class="kicker">Press sheet</span>
+        <h3>Printed in three inks, <em>on cream stock.</em></h3>
+        <p>Flat pine, tomato and butter; cream paper left to breathe. Halftone dots and a slight misregistration keep it a printed object, not a screen.</p>
+        <p>The dial is drawn to real geometry: five rings of 72°, clock ticks every six degrees, and a pointer that steps ring by ring — an extra page hidden behind the archive desk.</p>
+      </div>
+      <div>
+        <span class="kicker">Inks</span>
+        <div class="swatches">
+          <div class="sw"><i style="background:#1B4236"></i><span>Pine<em>#1B4236</em></span></div>
+          <div class="sw"><i style="background:#EC5B3F"></i><span>Tomato<em>#EC5B3F</em></span></div>
+          <div class="sw"><i style="background:#F2B84B"></i><span>Butter<em>#F2B84B</em></span></div>
+          <div class="sw"><i style="background:#F3ECDB"></i><span>Cream<em>#F3ECDB</em></span></div>
+        </div>
+        <p style="margin-top:16px; font-family:var(--mono); font-size:10px; letter-spacing:.04em; line-height:1.7;">
+          Type: Archivo Black · Space Grotesk · Space Mono<br>
+          Source: moonbitstack/moonbt 0.1.2 · Apache-2.0
+        </p>
+      </div>
+      <div class="type-spec">
+        <span class="kicker">Type specimen</span>
+        <div style="height:14px"></div>
+        <div class="big">seed keeps time.</div>
+        <div class="lbl">Archivo Black — display</div>
+        <div class="rule"></div>
+        <div class="sans">A sans-IO BitTorrent stack for MoonBit.</div>
+        <div class="lbl">Space Grotesk — text &amp; labels</div>
+        <div class="rule"></div>
+        <div class="mono">d8:announce21:udp://tracker.example4:infod6:lengthi1048576e4:name10:sample.bin12:piece lengthi16384eee</div>
+        <div class="lbl" style="margin-top:8px">Space Mono — data</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="page">
+    <div class="clock-footer">
+      <span style="display:inline-flex; align-items:center; gap:9px;">
+        <img src="assets/logo.svg" width="22" height="22" alt="" style="border-radius:5px;">
+        <span><b>moonbt</b> · riso edition 001 · seed clock</span>
+      </span>
+      <span><a href="showcase.html">Workbench</a> · <a href="guide.html">Field guide</a> · <a href="index.html">Archive desk</a></span>
+      <span>No sockets were opened in its making</span>
+    </div>
+  </footer>
+</main>
+
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  const RINGS = [
+    { no: "01", name: "Bencode", bep: "BEP 3", color: "#1B4236", text: "#F3ECDB",
+      desc: "Strict grammar: canonical key order, no leading zeros, bounded depth. Refuse, never repair." },
+    { no: "02", name: "Meta v1 / v2", bep: "BEP 3 · 52", color: "#EC5B3F", text: "#F3ECDB",
+      desc: "SHA-1 pieces and a SHA-256 Merkle root in one packet; magnet URIs parsed through moonurl." },
+    { no: "03", name: "Mainline DHT", bep: "BEP 5 · 42", color: "#F2B84B", text: "#1B4236",
+      desc: "k = 8 routing table, XOR metric, KRPC codec; 21 bits of every node ID bound to the host IP." },
+    { no: "04", name: "Peer Wire", bep: "BEP 3 · 10 · 11", color: "#1B4236", text: "#F2B84B",
+      desc: "68-byte handshake, bitfield, rarest-first picker and ut_pex gossip on extension id 20." },
+    { no: "05", name: "uTP / LEDBAT", bep: "BEP 29", color: "#EC5B3F", text: "#F3ECDB",
+      desc: "20-byte header with SACK; the window is steered by measured one-way delay to a 100 ms target." }
+  ];
+  const NS = "http://www.w3.org/2000/svg";
+  const CX = 320, CY = 320, R_IN = 158, R_OUT = 258, R_LABEL = 214, GAP = 2.4;
+
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function pt(r, deg) {
+    const a = (deg * Math.PI) / 180;
+    return [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+  }
+  function sectorPath(r1, r2, a0, a1) {
+    const [x1, y1] = pt(r2, a0), [x2, y2] = pt(r2, a1), [x3, y3] = pt(r1, a1), [x4, y4] = pt(r1, a0);
+    const large = a1 - a0 > 180 ? 1 : 0;
+    return "M" + x1.toFixed(2) + " " + y1.toFixed(2) + " A" + r2 + " " + r2 + " 0 " + large + " 1 " + x2.toFixed(2) + " " + y2.toFixed(2) +
+      " L" + x3.toFixed(2) + " " + y3.toFixed(2) + " A" + r1 + " " + r1 + " 0 " + large + " 0 " + x4.toFixed(2) + " " + y4.toFixed(2) + " Z";
+  }
+
+  const ticksG = document.getElementById("ticks");
+  const sectorsG = document.getElementById("sectors");
+  const rimsG = document.getElementById("rims");
+  const labelsG = document.getElementById("labels");
+  const hand = document.getElementById("hand");
+  const sectorEls = [], rimEls = [];
+
+  for (let d = 0; d < 360; d += 6) {
+    const major = d % 30 === 0;
+    const [x1, y1] = pt(288, d);
+    const [x2, y2] = pt(major ? 272 : 280, d);
+    el("line", { x1: x1.toFixed(2), y1: y1.toFixed(2), x2: x2.toFixed(2), y2: y2.toFixed(2),
+      stroke: "var(--ink)", "stroke-width": major ? 2 : 1, opacity: major ? .95 : .55, "stroke-linecap": "round" }, ticksG);
+  }
+
+  RINGS.forEach((ring, i) => {
+    const a0 = -90 + i * 72 + GAP;
+    const a1 = -90 + (i + 1) * 72 - GAP;
+    const mid = (a0 + a1) / 2;
+    const d = sectorPath(R_IN, R_OUT, a0, a1);
+
+    const p = el("path", { d, fill: ring.color, class: "sector" }, sectorsG);
+    p.setAttribute("tabindex", "0");
+    p.setAttribute("role", "button");
+    p.setAttribute("aria-label", ring.no + " " + ring.name + ", " + ring.bep);
+    p.addEventListener("click", () => select(i));
+    p.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(i); }
+    });
+    sectorEls.push(p);
+
+    el("path", { d, fill: "url(#halftone)", "pointer-events": "none" }, sectorsG);
+
+    const rim = el("path", { d: sectorPath(R_IN - 1.5, R_OUT + 1.5, a0 + .2, a1 - .2), class: "rim" }, rimsG);
+    rimEls.push(rim);
+
+    const [lx, ly] = pt(R_LABEL, mid);
+    const g = el("g", { "pointer-events": "none", "text-anchor": "middle" }, labelsG);
+    el("text", { x: lx.toFixed(2), y: (ly - 5).toFixed(2), "font-family": "'Space Mono',monospace", "font-weight": "700",
+      "font-size": "7.8", "letter-spacing": "1.0", fill: ring.text, opacity: ".92" }, g)
+      .textContent = ring.no + " / " + ring.bep.toUpperCase();
+    el("text", { x: lx.toFixed(2), y: (ly + 11).toFixed(2), "font-family": "'Space Grotesk',sans-serif", "font-weight": "700",
+      "font-size": "13", "letter-spacing": "-.1", fill: ring.text }, g)
+      .textContent = ring.name;
+
+    ring._mid = mid;
+  });
+
+  const centre = document.getElementById("dial-centre");
+  const dcNo = document.getElementById("dc-no");
+  const dcBep = document.getElementById("dc-bep");
+  const dcName = document.getElementById("dc-name");
+  const dcDesc = document.getElementById("dc-desc");
+  let active = -1;
+
+  function select(i) {
+    if (i === active) return;
+    active = i;
+    const ring = RINGS[i];
+    sectorEls.forEach((s, k) => {
+      s.classList.toggle("dim", k !== i);
+      rimEls[k].classList.toggle("on", k === i);
+    });
+    hand.style.transform = "rotate(" + ring._mid + "deg)";
+    centre.classList.remove("swap");
+    void centre.offsetWidth;
+    dcNo.textContent = ring.no;
+    dcBep.textContent = ring.bep;
+    dcName.textContent = ring.name;
+    dcDesc.textContent = ring.desc;
+    centre.classList.add("swap");
+  }
+  select(0);
+
+  document.querySelectorAll("#bands .band").forEach((b) => {
+    b.addEventListener("click", () => {
+      select(Number(b.dataset.i));
+      const wrap = document.getElementById("dial-wrap");
+      const r = wrap.getBoundingClientRect();
+      if (r.top < 40 || r.bottom > innerHeight - 20) {
+        wrap.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+      }
+    });
+  });
+
+  /* seamless ticker loop */
+  const track = document.getElementById("ticker-track");
+  track.innerHTML = track.innerHTML + track.innerHTML;
+
+  /* riso scrollbar */
+  const thumb = document.getElementById("fthumb");
+  let ticking = false;
+  function sync() {
+    ticking = false;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+    thumb.style.transform = "translateY(" + (p * (innerHeight - 64)) + "px)";
+  }
+  addEventListener("scroll", () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(sync); }
+  }, { passive: true });
+  addEventListener("resize", sync);
+  sync();
+})();
+</script>
+</body>
+</html>

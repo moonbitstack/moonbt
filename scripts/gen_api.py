@@ -12,6 +12,12 @@ SRC = ROOT / "src"
 OUT = ROOT / "docs" / "api.html"
 
 
+def read_version() -> str:
+    text = (ROOT / "moon.mod").read_text(encoding="utf-8")
+    m = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)
+    return m.group(1) if m else "0.0.0"
+
+
 def collect_packages() -> list[dict]:
     pkgs = []
     for mbti in sorted(SRC.rglob("pkg.generated.mbti")):
@@ -36,9 +42,10 @@ def collect_packages() -> list[dict]:
 
 
 def render(pkgs: list[dict]) -> str:
+    version = read_version()
     total = sum(len(p["items"]) for p in pkgs)
     nav_links = "\n".join(
-        f'          <a href="#pkg-{html.escape(p["rel"].replace("/", "-"))}">{html.escape(p["name"].split("/")[-1])}</a>'
+        f'        <a href="#pkg-{html.escape(p["rel"].replace("/", "-"))}">{html.escape(p["name"].split("/")[-1])}</a>'
         for p in pkgs
     )
     sections = []
@@ -57,54 +64,77 @@ def render(pkgs: list[dict]) -> str:
         )
     body = "\n".join(sections)
     return f"""<!doctype html>
-<html lang="en" data-theme="light" data-theme-mode="system" data-tz="auto">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>moonbt API Reference</title>
+  <title>moonbt — API Catalogue</title>
+  <meta name="description" content="Generated API reference for moonbt {version}: {len(pkgs)} packages and {total} exported entries, read straight from each package interface file.">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
+  <script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.classList.add("js");</script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="index.html">
-      <img src="assets/logo.svg" width="24" height="24" alt="">
-      <span>moon<b>bt</b></span>
-    </a>
-    <nav class="nav">
-      <a href="index.html" data-i18n="nav_home">Overview</a>
-      <a href="guide.html" data-i18n="nav_guide">Guide</a>
-      <a href="api.html" class="active" data-i18n="nav_api">API</a>
-      <a href="showcase.html" data-i18n="nav_workbench">Workbench</a>
-    </nav>
-    <div class="controls">
-      <button type="button" class="pill" id="lang-btn">ZH</button>
-      <button type="button" class="pill" id="theme-btn">Theme</button>
-      <select class="pill" id="tz-select" aria-label="Timezone">
-        <option value="auto">Local TZ</option>
-        <option value="UTC">UTC</option>
-        <option value="Asia/Shanghai">UTC+8</option>
-        <option value="Asia/Tokyo">UTC+9</option>
-        <option value="America/New_York">New York</option>
-      </select>
+<div class="mat-grid-bg" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="ruler-rail" aria-hidden="true"><div class="slider" id="slider"></div></div>
+
+<header class="tabbar">
+  <nav class="tabs" aria-label="Primary">
+    <a class="tab" href="index.html">Overview</a>
+    <a class="tab" href="guide.html">Guide</a>
+    <a class="tab on" href="api.html" aria-current="page">API</a>
+    <a class="tab" href="showcase.html">Workbench</a>
+  </nav>
+  <div class="mode-switch" role="group" aria-label="Colour theme">
+    <button type="button" data-mode="light" aria-pressed="false">Day</button>
+    <button type="button" data-mode="dark" aria-pressed="false">Night</button>
+  </div>
+  <a class="tab-brand" href="index.html">
+    <img class="brand-mark" src="assets/logo.svg" width="26" height="26" alt="">
+    <span>moonbt <i>· seed archive</i></span>
+  </a>
+</header>
+
+<main>
+  <section class="page-head wrap">
+    <div class="zone-tag">
+      <span class="k">Catalogue · No. 003</span>
+      <h1>API <em>catalogue.</em></h1>
     </div>
-  </header>
-  <main class="container api-layout">
-    <aside class="api-sidebar">
-      <div class="api-meta">{len(pkgs)} packages · {total} entries</div>
+    <p class="zone-note"><b>{len(pkgs)} packages · {total} entries</b> — read straight from each <code>pkg.generated.mbti</code> file. Regenerate with <code>python3 scripts/gen_api.py</code>; CI fails when this page is stale.</p>
+  </section>
+
+  <div class="wrap api-layout">
+    <aside class="api-sidebar" aria-label="Packages">
+      <div class="doc-index-card">
+        <span class="k">Packages</span>
 {nav_links}
+        <div class="idx-foot">moonbt {version} · Apache-2.0<br>Every signature below is public API on all four targets.</div>
+      </div>
     </aside>
     <div class="api-content">
-      <h1 data-i18n="api_title">API Reference</h1>
-      <p class="lead" data-i18n="api_lead">Generated directly from each package interface file.</p>
 {body}
     </div>
-  </main>
-  <footer class="footer">
-    <span>moonbitstack/moonbt · v0.0.1 · Apache-2.0</span>
-    <span id="clock-readout">--:--</span>
-  </footer>
-  <script src="assets/site.js"></script>
+  </div>
+</main>
+
+<footer class="colophon" id="colophon">
+  <div class="wrap col-inner">
+    <span><b>moonbitstack/moonbt</b> {version} · Apache-2.0 · sans-IO</span>
+    <span class="col-links">
+      <a href="guide.html">Field guide</a> ·
+      <a href="api.html">API</a> ·
+      <a href="showcase.html">Workbench</a> ·
+      <a href="https://github.com/moonbitstack/moonbt">Source</a> ·
+      <a class="egg" href="clock.html" title="A small seed keeps time">Seed clock</a>
+    </span>
+    <span class="right"><i></i>Archive sealed 2026</span>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
 </body>
 </html>
 """

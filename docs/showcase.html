@@ -1,130 +1,249 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-theme-mode="system" data-tz="auto">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>moonbt Workbench</title>
+  <title>moonbt — Live Workbench</title>
+  <meta name="description" content="Five live BitTorrent instruments running the compiled moonbt MoonBit engine in your browser: Bencode, torrent v1/v2, BEP-42 DHT, Peer Wire & uTP/LEDBAT, and ut_pex.">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
+  <script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.classList.add("js");</script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="index.html">
-      <img src="assets/logo.svg" width="24" height="24" alt="">
-      <span>moon<b>bt</b></span>
-    </a>
-    <nav class="nav">
-      <a href="index.html" data-i18n="nav_home">Overview</a>
-      <a href="guide.html" data-i18n="nav_guide">Guide</a>
-      <a href="api.html" data-i18n="nav_api">API</a>
-      <a href="showcase.html" class="active" data-i18n="nav_workbench">Workbench</a>
-    </nav>
-    <div class="controls">
-      <button type="button" class="pill" id="lang-btn">ZH</button>
-      <button type="button" class="pill" id="theme-btn">Theme</button>
-      <select class="pill" id="tz-select" aria-label="Timezone">
-        <option value="auto">Local TZ</option>
-        <option value="UTC">UTC</option>
-        <option value="Asia/Shanghai">UTC+8</option>
-        <option value="Asia/Tokyo">UTC+9</option>
-        <option value="America/New_York">New York</option>
-      </select>
+<div class="mat-grid-bg" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="ruler-rail" aria-hidden="true"><div class="slider" id="slider"></div></div>
+
+<header class="tabbar">
+  <nav class="tabs" aria-label="Primary">
+    <a class="tab" href="index.html">Overview</a>
+    <a class="tab" href="guide.html">Guide</a>
+    <a class="tab" href="api.html">API</a>
+    <a class="tab on" href="showcase.html" aria-current="page">Workbench</a>
+  </nav>
+  <div class="mode-switch" role="group" aria-label="Colour theme">
+    <button type="button" data-mode="light" aria-pressed="false">Day</button>
+    <button type="button" data-mode="dark" aria-pressed="false">Night</button>
+  </div>
+  <a class="tab-brand" href="index.html">
+    <img class="brand-mark" src="assets/logo.svg" width="26" height="26" alt="">
+    <span>moonbt <i>· seed archive</i></span>
+  </a>
+</header>
+
+<main class="bench-main">
+  <section class="page-head wrap">
+    <div class="zone-tag">
+      <span class="k">Workbench · five instruments</span>
+      <h1>Run the protocols, <em>live.</em></h1>
     </div>
-  </header>
-  <main class="container">
-    <h1 data-i18n="wb_title">Live Protocol Workbench</h1>
-    <p class="lead" data-i18n="wb_lead">Every button below runs the compiled MoonBit JS engine directly in your browser.</p>
-    <div class="workbench-grid">
-      <section class="card">
-        <h2>Bencode Codec</h2>
-        <div class="field">
-          <label for="bencode-in">Input (BEP-3)</label>
-          <input id="bencode-in" type="text" value="d3:bar4:spam3:fooi42ee">
+    <div>
+      <span class="bench-status" id="engine-state"><i></i><span>Loading engine…</span></span>
+      <p class="zone-note" style="margin-top:10px;"><b>Compiled from MoonBit</b> — every result below comes from the same <code>src/examples/browser</code> package, built to JavaScript and loaded in this page. No server, no sockets.</p>
+    </div>
+  </section>
+
+  <div class="wrap bench-grid" id="workbench">
+
+      <!-- 01 BENCODE -->
+      <section class="bench-card" id="demo-bencode">
+        <div class="bench-head">
+          <div>
+            <div class="no">Instrument 01 · Specimen 01</div>
+            <h2>Bencode Codec</h2>
+            <div class="sub">Grammatica stricta</div>
+          </div>
+          <span class="bench-bep">BEP 3</span>
         </div>
-        <button type="button" class="btn primary" id="run-bencode" data-i18n="btn_bencode">Canonicalize Bencode</button>
+        <p class="bench-desc">Decode strictly and re-encode canonically. Dictionaries come back in raw-byte key order; malformed integers, unsorted keys or trailing bytes are refused.</p>
+        <div class="bench-form">
+          <div class="field wide">
+            <label for="bencode-in">Input (BEP-3)</label>
+            <input id="bencode-in" type="text" value="d3:bar4:spam3:fooi42ee" spellcheck="false" autocomplete="off">
+          </div>
+        </div>
+        <button type="button" class="stamp-btn" id="run-bencode">Canonicalize Bencode</button>
         <pre class="out" id="out-bencode">Ready.</pre>
       </section>
-      <section class="card">
-        <h2>Torrent v1 &amp; Magnet</h2>
-        <div class="field">
-          <label for="meta-name">Name</label>
-          <input id="meta-name" type="text" value="sample.bin">
+
+      <!-- 02 TORRENT v1 + v2 -->
+      <section class="bench-card" id="demo-meta">
+        <div class="bench-head">
+          <div>
+            <div class="no">Instrument 02 · Specimen 02</div>
+            <h2>Torrent v1 &amp; v2</h2>
+            <div class="sub">Duplex hereditas</div>
+          </div>
+          <span class="bench-bep">BEP 3 · 52</span>
         </div>
-        <div class="field">
-          <label for="meta-payload">Payload</label>
-          <input id="meta-payload" type="text" value="moonbt-difftest-sample-payload-2026">
+        <p class="bench-desc">Build a v1 torrent, verify its info-hash and magnet URI, then compute the BEP-52 v2 pieces root over the same payload with SHA-256 leaves.</p>
+        <div class="bench-form">
+          <div class="field">
+            <label for="meta-name">Name</label>
+            <input id="meta-name" type="text" value="sample.bin" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="meta-plen">Piece length (bytes)</label>
+            <input id="meta-plen" type="number" value="16" min="1" step="1">
+          </div>
+          <div class="field wide">
+            <label for="meta-payload">Payload</label>
+            <input id="meta-payload" type="text" value="moonbt-difftest-sample-payload-2026" spellcheck="false" autocomplete="off">
+          </div>
         </div>
-        <button type="button" class="btn primary" id="run-meta" data-i18n="btn_meta">Build v1 Torrent</button>
+        <button type="button" class="stamp-btn" id="run-meta">Build v1 + v2 Torrent</button>
         <pre class="out" id="out-meta">Ready.</pre>
       </section>
-      <section class="card">
-        <h2>DHT BEP-42 NodeId</h2>
-        <div class="field">
-          <label for="dht-ip">IPv4 / IPv6 Address</label>
-          <input id="dht-ip" type="text" value="124.31.75.21">
-        </div>
-        <div class="field">
-          <label for="dht-rand">Seed Byte (0-255)</label>
-          <input id="dht-rand" type="number" value="1" min="0" max="255">
-        </div>
-        <button type="button" class="btn primary" id="run-bep42" data-i18n="btn_bep42">Derive BEP-42 NodeId</button>
-        <pre class="out" id="out-bep42">Ready.</pre>
-      </section>
-      <section class="card">
-        <h2>Peer Wire &amp; uTP LEDBAT</h2>
-        <div class="field">
-          <label for="utp-delay">Queuing Delay (ms)</label>
-          <input id="utp-delay" type="number" value="25" min="0" max="1000">
-        </div>
-        <div class="field">
-          <label for="utp-acked">Bytes Acked</label>
-          <input id="utp-acked" type="number" value="1500" min="0" max="65536">
-        </div>
-        <button type="button" class="btn primary" id="run-utp" data-i18n="btn_utp">Simulate Handshake &amp; LEDBAT</button>
-        <pre class="out" id="out-utp">Ready.</pre>
-      </section>
-    </div>
-  </main>
-  <footer class="footer">
-    <span>moonbitstack/moonbt · v0.0.1 · Apache-2.0</span>
-    <span id="clock-readout">--:--</span>
-  </footer>
-  <script src="assets/site.js"></script>
-  <script type="module">
-    import { demo_bencode, demo_meta, demo_dht_bep42, demo_swarm_utp } from "./engine/moonbt.js";
 
-    const fmt = (raw) => JSON.stringify(JSON.parse(raw), null, 2);
+      <!-- 03 DHT BEP-42 -->
+      <section class="bench-card" id="demo-dht">
+        <div class="bench-head">
+          <div>
+            <div class="no">Instrument 03 · Specimen 03</div>
+            <h2>DHT BEP-42 NodeId</h2>
+            <div class="sub">Radix sine servo</div>
+          </div>
+          <span class="bench-bep">BEP 5 · 42</span>
+        </div>
+        <p class="bench-desc">Derive a CRC32C-bound node ID from an IPv4 or IPv6 address and a seed byte, then verify the BEP-42 binding. The top 21 bits come from the address; the rest is seeded tail.</p>
+        <div class="bench-form">
+          <div class="field">
+            <label for="dht-ip">IPv4 / IPv6 address</label>
+            <input id="dht-ip" type="text" value="124.31.75.21" spellcheck="false" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="dht-rand">Seed byte (0–255)</label>
+            <input id="dht-rand" type="number" value="1" min="0" max="255" step="1">
+          </div>
+        </div>
+        <button type="button" class="stamp-btn" id="run-dht">Derive BEP-42 NodeId</button>
+        <pre class="out" id="out-dht">Ready.</pre>
+      </section>
 
-    document.getElementById("run-bencode").addEventListener("click", () => {
-      document.getElementById("out-bencode").textContent = fmt(
-        demo_bencode(document.getElementById("bencode-in").value)
-      );
-    });
-    document.getElementById("run-meta").addEventListener("click", () => {
-      document.getElementById("out-meta").textContent = fmt(
-        demo_meta(
-          document.getElementById("meta-name").value,
-          document.getElementById("meta-payload").value,
-          16
-        )
-      );
-    });
-    document.getElementById("run-bep42").addEventListener("click", () => {
-      document.getElementById("out-bep42").textContent = fmt(
-        demo_dht_bep42(
-          document.getElementById("dht-ip").value,
-          Number(document.getElementById("dht-rand").value) || 0
-        )
-      );
-    });
-    document.getElementById("run-utp").addEventListener("click", () => {
-      document.getElementById("out-utp").textContent = fmt(
-        demo_swarm_utp(
-          Number(document.getElementById("utp-delay").value) || 0,
-          Number(document.getElementById("utp-acked").value) || 0
-        )
-      );
-    });
-  </script>
+      <!-- 04 PEER WIRE + uTP + LEDBAT -->
+      <section class="bench-card" id="demo-wire">
+        <div class="bench-head">
+          <div>
+            <div class="no">Instrument 04 · Specimen 04</div>
+            <h2>Peer Wire &amp; uTP / LEDBAT</h2>
+            <div class="sub">Nervus &amp; fluxus</div>
+          </div>
+          <span class="bench-bep">BEP 3 · 15 · 29</span>
+        </div>
+        <p class="bench-desc">Run a 68-byte peer handshake, a BEP-15 UDP connect request, a uTP SYN / SYN-ACK exchange, and one LEDBAT congestion step from the queuing delay you set.</p>
+        <div class="bench-form">
+          <div class="field">
+            <label for="wire-delay">Queuing delay (ms)</label>
+            <input id="wire-delay" type="number" value="25" min="0" max="1000" step="1">
+          </div>
+          <div class="field">
+            <label for="wire-acked">Bytes acked</label>
+            <input id="wire-acked" type="number" value="1500" min="0" max="65536" step="1">
+          </div>
+        </div>
+        <button type="button" class="stamp-btn" id="run-wire">Simulate Handshake &amp; LEDBAT</button>
+        <pre class="out" id="out-wire">Ready.</pre>
+      </section>
+
+      <!-- 05 PEX + RAREST -->
+      <section class="bench-card wide" id="demo-pex">
+        <div class="bench-head">
+          <div>
+            <div class="no">Instrument 05 · Specimen 05</div>
+            <h2>PEX &amp; Rarest-first Picker</h2>
+            <div class="sub">Gossip &amp; raritas</div>
+          </div>
+          <span class="bench-bep">BEP 10 · 11</span>
+        </div>
+        <p class="bench-desc">Encode and decode a BEP-11 <code>ut_pex</code> frame carried over a BEP-10 extended Peer Wire message, inspect the handshake and bitfield, then pick the rarest missing piece across three peers. This instrument takes no inputs — the specimen is fixed.</p>
+        <button type="button" class="stamp-btn" id="run-pex">Exchange PEX &amp; Pick Rarest</button>
+        <pre class="out" id="out-pex">Ready.</pre>
+      </section>
+
+  </div>
+
+  <p class="bench-foot wrap">
+      The engine is built from <code>src/examples/browser</code> with <code>moon build --target js --release</code>.
+      Read the <a href="guide.html">field guide</a> for the MoonBit API, or return to the <a href="index.html">archive desk</a>.
+  </p>
+</main>
+
+<footer class="colophon" id="colophon">
+  <div class="wrap col-inner">
+    <span><b>moonbitstack/moonbt</b> 0.1.2 · Apache-2.0 · sans-IO</span>
+    <span class="col-links">
+      <a href="guide.html">Field guide</a> ·
+      <a href="api.html">API</a> ·
+      <a href="showcase.html">Workbench</a> ·
+      <a href="https://github.com/moonbitstack/moonbt">Source</a> ·
+      <a class="egg" href="clock.html" title="A small seed keeps time">Seed clock</a>
+    </span>
+    <span class="right"><i></i>Archive sealed 2026</span>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const fmt = (raw) => JSON.stringify(JSON.parse(raw), null, 2);
+const state = $("engine-state");
+const outputs = ["out-bencode", "out-meta", "out-dht", "out-wire", "out-pex"];
+
+let engine = null;
+
+function runBencode() {
+  $("out-bencode").textContent = fmt(engine.demo_bencode($("bencode-in").value));
+}
+function runMeta() {
+  const name = $("meta-name").value;
+  const payload = $("meta-payload").value;
+  const pieceLen = Number($("meta-plen").value) || 16;
+  const v1 = JSON.parse(engine.demo_meta(name, payload, pieceLen));
+  const v2 = JSON.parse(engine.demo_meta_v2(name, payload, pieceLen));
+  $("out-meta").textContent = JSON.stringify({ v1, v2 }, null, 2);
+}
+function runDht() {
+  const ip = $("dht-ip").value;
+  const seed = Number($("dht-rand").value) || 0;
+  $("out-dht").textContent = fmt(engine.demo_dht_bep42(ip, seed));
+}
+function runWire() {
+  const delay = Number($("wire-delay").value) || 0;
+  const acked = Number($("wire-acked").value) || 0;
+  $("out-wire").textContent = fmt(engine.demo_swarm_utp(delay, acked));
+}
+function runPex() {
+  $("out-pex").textContent = fmt(engine.demo_wire_pex());
+}
+function runAll() {
+  if (!engine) return;
+  [runBencode, runMeta, runDht, runWire, runPex].forEach((run) => {
+    try {
+      run();
+    } catch (err) {
+      // A single bad input should never take down the rest of the bench.
+    }
+  });
+}
+
+$("run-bencode").addEventListener("click", () => engine && runBencode());
+$("run-meta").addEventListener("click", () => engine && runMeta());
+$("run-dht").addEventListener("click", () => engine && runDht());
+$("run-wire").addEventListener("click", () => engine && runWire());
+$("run-pex").addEventListener("click", () => engine && runPex());
+
+try {
+  engine = await import("./engine/moonbt.js");
+  state.classList.add("ready");
+  state.lastElementChild.textContent = "Engine ready · 6 exports";
+  runAll();
+} catch (err) {
+  state.lastElementChild.textContent = "Engine not built";
+  outputs.forEach((id) => {
+    $(id).textContent = "The browser engine is built by CI (moon build --target js --release src/examples/browser).";
+  });
+}
+</script>
 </body>
 </html>

@@ -1,75 +1,482 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-theme-mode="system" data-tz="auto">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>moonbt — Sans-IO BitTorrent Protocol Stack</title>
+  <title>moonbt — Sans-IO BitTorrent stack · Seed Archive</title>
+  <meta name="description" content="moonbt is a sans-IO BitTorrent protocol stack for MoonBit: strict Bencode, v1/v2 Merkle metadata, magnet URIs, HTTP/UDP trackers, Mainline DHT with BEP-42, Peer Wire with PEX, and uTP with LEDBAT.">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
+  <script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.classList.add("js");</script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="index.html">
-      <img src="assets/logo.svg" width="24" height="24" alt="">
-      <span>moon<b>bt</b></span>
-    </a>
-    <nav class="nav">
-      <a href="index.html" class="active" data-i18n="nav_home">Overview</a>
-      <a href="guide.html" data-i18n="nav_guide">Guide</a>
-      <a href="api.html" data-i18n="nav_api">API</a>
-      <a href="showcase.html" data-i18n="nav_workbench">Workbench</a>
-    </nav>
-    <div class="controls">
-      <button type="button" class="pill" id="lang-btn">ZH</button>
-      <button type="button" class="pill" id="theme-btn">Theme</button>
-      <select class="pill" id="tz-select" aria-label="Timezone">
-        <option value="auto">Local TZ</option>
-        <option value="UTC">UTC</option>
-        <option value="Asia/Shanghai">UTC+8</option>
-        <option value="Asia/Tokyo">UTC+9</option>
-        <option value="America/New_York">New York</option>
-      </select>
-    </div>
-  </header>
-  <main class="container">
-    <section class="hero">
-      <span class="eyebrow" data-i18n="hero_eyebrow">Sans-IO BitTorrent Stack</span>
-      <h1 data-i18n="hero_title">Deterministic swarm protocol for MoonBit.</h1>
-      <p class="lead" data-i18n="hero_lead">Strict Bencode, v1/v2 Merkle metadata, magnet URIs, HTTP/UDP trackers, Mainline DHT with BEP-42, Peer Wire/PEX, and uTP with LEDBAT congestion control across four build targets.</p>
-      <div class="actions">
-        <a class="btn primary" href="guide.html" data-i18n="cta_start">Read the guide</a>
-        <a class="btn" href="showcase.html" data-i18n="cta_try">Open workbench</a>
+<div class="mat-grid-bg" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="ruler-rail" aria-hidden="true"><div class="slider" id="slider"></div></div>
+
+<header class="tabbar">
+  <nav class="tabs" aria-label="Primary">
+    <a class="tab on" href="index.html" aria-current="page">Overview</a>
+    <a class="tab" href="guide.html">Guide</a>
+    <a class="tab" href="api.html">API</a>
+    <a class="tab" href="showcase.html">Workbench</a>
+  </nav>
+  <div class="mode-switch" role="group" aria-label="Colour theme">
+    <button type="button" data-mode="light" aria-pressed="false">Day</button>
+    <button type="button" data-mode="dark" aria-pressed="false">Night</button>
+  </div>
+  <a class="tab-brand" href="index.html">
+    <img class="brand-mark" src="assets/logo.svg" width="26" height="26" alt="">
+    <span>moonbt <i>· seed archive</i></span>
+  </a>
+</header>
+
+<main>
+  <!-- ============ HERO / ARCHIVE DESK ============ -->
+  <section class="desk" id="desk">
+    <div class="wrap desk-inner">
+
+      <!-- specimen tray -->
+      <div class="tray-col">
+        <div class="tray-wrap">
+          <div class="tray" id="tray" role="group" aria-label="Specimen tray with five seed lots">
+            <div class="tray-bed">
+              <div class="cells" id="tray-cells">
+
+                <button class="cell" type="button" data-i="0" data-cap="01 · Bencode — strict grammar, refuse never repair">
+                  <span class="c-no">01</span>
+                  <svg class="c-seed" viewBox="0 0 80 80" aria-hidden="true">
+                    <ellipse cx="40" cy="65" rx="17" ry="3.2" fill="rgba(60,40,15,.16)"/>
+                    <path d="M40 17 C54 30 58 44 50 56 C44 64 36 64 30 56 C22 44 26 30 40 17 Z" fill="#94723F" stroke="#5B4020" stroke-width="2" stroke-linejoin="round"/>
+                    <path d="M40 23 C34 36 34 49 40 59" fill="none" stroke="#5B4020" stroke-width="1.3"/>
+                    <path d="M46 34 L52 31 M48 43 L54 42 M46 51 L51 53" stroke="#5B4020" stroke-width="1.1" fill="none" opacity=".75"/>
+                  </svg>
+                  <span class="c-name">Bencode</span>
+                </button>
+
+                <button class="cell" type="button" data-i="1" data-cap="02 · Meta — SHA-1 pieces and a SHA-256 Merkle root">
+                  <span class="c-no">02</span>
+                  <svg class="c-seed" viewBox="0 0 80 80" aria-hidden="true">
+                    <ellipse cx="40" cy="66" rx="23" ry="3.4" fill="rgba(60,40,15,.16)"/>
+                    <g transform="rotate(-23 40 40)">
+                      <ellipse cx="33" cy="40" rx="10.5" ry="18" fill="#8A6A3E" stroke="#5B4020" stroke-width="2"/>
+                      <path d="M33 26 C28 34 28 46 33 54" fill="none" stroke="#5B4020" stroke-width="1.2"/>
+                    </g>
+                    <g transform="rotate(23 40 40)">
+                      <ellipse cx="47" cy="40" rx="10.5" ry="18" fill="#C9A96E" stroke="#5B4020" stroke-width="2"/>
+                      <path d="M47 26 C52 34 52 46 47 54" fill="none" stroke="#5B4020" stroke-width="1.2"/>
+                    </g>
+                    <path d="M40 30 V50" stroke="#B5432C" stroke-width="1.4" stroke-dasharray="2 2.6" fill="none"/>
+                  </svg>
+                  <span class="c-name">Meta v1/v2</span>
+                </button>
+
+                <button class="cell" type="button" data-i="2" data-cap="03 · DHT — k = 8 buckets, XOR metric, CRC32C node ID">
+                  <span class="c-no">03</span>
+                  <svg class="c-seed" viewBox="0 0 80 80" aria-hidden="true">
+                    <ellipse cx="40" cy="66" rx="20" ry="3.2" fill="rgba(60,40,15,.16)"/>
+                    <path d="M40 40 L24 28 M40 40 L57 30 M40 40 L29 55 M40 40 L55 53" fill="none" stroke="#5B4020" stroke-width="1.4"/>
+                    <circle cx="40" cy="40" r="18" fill="#A07C47" stroke="#5B4020" stroke-width="2"/>
+                    <g fill="none" stroke="#5B4020" stroke-width="1.1" opacity=".6">
+                      <path d="M31 43 C36 47 44 47 49 42"/><path d="M30 36 C36 32 45 32 50 36"/>
+                    </g>
+                    <circle cx="24" cy="28" r="3" fill="#B5432C"/>
+                    <circle cx="57" cy="30" r="3" fill="#B5432C"/>
+                    <circle cx="29" cy="55" r="2.6" fill="#E7DCC0" stroke="#5B4020" stroke-width="1.3"/>
+                    <circle cx="55" cy="53" r="2.6" fill="#E7DCC0" stroke="#5B4020" stroke-width="1.3"/>
+                    <circle cx="40" cy="40" r="4.6" fill="#F0E7D0" stroke="#5B4020" stroke-width="1.6"/>
+                    <circle cx="40" cy="40" r="1.5" fill="#5B4020"/>
+                  </svg>
+                  <span class="c-name">Mainline DHT</span>
+                </button>
+
+                <button class="cell" type="button" data-i="3" data-cap="04 · Wire &amp; uTP — 68-byte handshake, ut_pex, LEDBAT steering">
+                  <span class="c-no">04</span>
+                  <svg class="c-seed" viewBox="0 0 80 80" aria-hidden="true">
+                    <ellipse cx="40" cy="66" rx="24" ry="3.4" fill="rgba(60,40,15,.16)"/>
+                    <ellipse cx="26" cy="41" rx="10.5" ry="15.5" transform="rotate(-20 26 41)" fill="#94723F" stroke="#5B4020" stroke-width="2"/>
+                    <ellipse cx="55" cy="43" rx="10.5" ry="15.5" transform="rotate(20 55 43)" fill="#C9A96E" stroke="#5B4020" stroke-width="2"/>
+                    <path d="M30 24 C39 16 49 19 54 28" fill="none" stroke="#B5432C" stroke-width="1.7" stroke-dasharray="3 2.6" stroke-linecap="round"/>
+                    <path d="M36 57 C44 64 53 61 57 53" fill="none" stroke="#B5432C" stroke-width="1.7" stroke-dasharray="3 2.6" stroke-linecap="round"/>
+                  </svg>
+                  <span class="c-name">Wire &amp; uTP</span>
+                </button>
+
+                <button class="cell" type="button" data-i="4" data-cap="05 · PEX &amp; picker — added and dropped peers, rarest first">
+                  <span class="c-no">05</span>
+                  <svg class="c-seed" viewBox="0 0 80 80" aria-hidden="true">
+                    <ellipse cx="40" cy="66" rx="22" ry="3.2" fill="rgba(60,40,15,.16)"/>
+                    <g fill="none" stroke="#B5432C" stroke-width="1.4" stroke-dasharray="2.5 2.5" stroke-linecap="round">
+                      <path d="M30 33 C24 29 21 27 18 26"/><path d="M50 32 C54 28 57 24 60 24"/><path d="M54 51 C56 53 57 55 58 56"/>
+                    </g>
+                    <ellipse cx="40" cy="42" rx="12" ry="14" transform="rotate(-16 40 42)" fill="#A07C47" stroke="#5B4020" stroke-width="2"/>
+                    <path d="M40 31 C35 38 34 46 39 53" fill="none" stroke="#5B4020" stroke-width="1.1" opacity=".7"/>
+                    <ellipse cx="18" cy="26" rx="5.5" ry="3.6" transform="rotate(-30 18 26)" fill="#C9A96E" stroke="#5B4020" stroke-width="1.5"/>
+                    <ellipse cx="60" cy="24" rx="5.5" ry="3.6" transform="rotate(28 60 24)" fill="#94723F" stroke="#5B4020" stroke-width="1.5"/>
+                    <ellipse cx="58" cy="56" rx="5.5" ry="3.6" transform="rotate(16 58 56)" fill="#C9A96E" stroke="#5B4020" stroke-width="1.5"/>
+                  </svg>
+                  <span class="c-name">PEX &amp; Picker</span>
+                </button>
+
+              </div>
+            </div>
+            <div class="glass" aria-hidden="true"></div>
+            <span class="bc tl" aria-hidden="true"></span><span class="bc tr" aria-hidden="true"></span>
+            <span class="bc bl" aria-hidden="true"></span><span class="bc br" aria-hidden="true"></span>
+            <div class="tray-plate" id="tray-plate">
+              <span class="tp-k">Specimen tray · 05 lots</span>
+              <span class="tp-v" id="tray-cap">Lot 0x005F · BTIH 5fbfbf… · hover a compartment</span>
+            </div>
+          </div>
+
+          <!-- magnifying loupe -->
+          <svg class="loupe" viewBox="0 0 200 200" aria-hidden="true">
+            <defs>
+              <linearGradient id="brassGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#F0D79B"/><stop offset=".5" stop-color="#C39A4E"/><stop offset="1" stop-color="#8A662B"/>
+              </linearGradient>
+              <radialGradient id="lens" cx=".38" cy=".34" r=".7">
+                <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+                <stop offset=".45" stop-color="#fff" stop-opacity=".12"/>
+                <stop offset="1" stop-color="#fff" stop-opacity=".2"/>
+              </radialGradient>
+            </defs>
+            <rect x="126" y="112" width="26" height="82" rx="10" transform="rotate(-41 139 153)" fill="#6B4A2E" stroke="#33200F" stroke-width="2"/>
+            <rect x="116" y="102" width="30" height="20" rx="4" transform="rotate(-41 131 112)" fill="url(#brassGrad)" stroke="#6E5220" stroke-width="1.5"/>
+            <circle cx="84" cy="84" r="60" fill="url(#lens)" stroke="url(#brassGrad)" stroke-width="9"/>
+            <circle cx="84" cy="84" r="60" fill="none" stroke="#6E5220" stroke-width="1.4"/>
+            <circle cx="84" cy="84" r="51" fill="none" stroke="#FFF6DC" stroke-width="1.2" opacity=".5"/>
+            <path d="M52 66 C60 50 78 42 96 44" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+          </svg>
+
+          <!-- loose seeds on the mat -->
+          <svg class="loose" viewBox="0 0 96 60" aria-hidden="true">
+            <ellipse cx="16" cy="44" rx="7" ry="4.5" transform="rotate(-24 16 44)" fill="#94723F" stroke="#4E3619" stroke-width="1.4"/>
+            <ellipse cx="46" cy="49" rx="6.5" ry="4" transform="rotate(18 46 49)" fill="#B08C52" stroke="#4E3619" stroke-width="1.4"/>
+            <ellipse cx="76" cy="43" rx="6" ry="3.8" transform="rotate(-8 76 43)" fill="#8A6A3E" stroke="#4E3619" stroke-width="1.4"/>
+            <circle cx="30" cy="33" r="1.5" fill="#C9A96E"/><circle cx="62" cy="36" r="1.3" fill="#C9A96E"/>
+          </svg>
+        </div>
+        <div class="tray-hint"><i></i><span><b>Hover a compartment</b> — read the brass plate</span><i></i></div>
       </div>
-    </section>
-    <section class="metrics">
-      <div class="metric"><div class="k">Version</div><div class="v">0.0.1</div></div>
-      <div class="metric"><div class="k">Packages</div><div class="v">8</div></div>
-      <div class="metric"><div class="k">Targets</div><div class="v">4</div></div>
-      <div class="metric"><div class="k">BEP Coverage</div><div class="v">3 / 15 / 29 / 42 / 52</div></div>
-    </section>
-    <section class="grid">
-      <article class="card">
-        <h2>Bencode &amp; Metadata</h2>
-        <p>Strict dictionary key ordering, bounded nesting limits, `.torrent` v1 SHA-1 pieces, BEP-52 SHA-256 Merkle trees, and `magnet:` URIs parsed through `moonurl`.</p>
-      </article>
-      <article class="card">
-        <h2>Tracker &amp; Mainline DHT</h2>
-        <p>HTTP/HTTPS and BEP-15 UDP tracker framing, compact v4/v6 peers via `moonip`, `k = 8` Kademlia routing tables, KRPC codec, and BEP-42 CRC32C IP binding.</p>
-      </article>
-      <article class="card">
-        <h2>Peer Wire &amp; uTP</h2>
-        <p>68-byte handshakes, framed messages, BEP-10/11 `ut_pex`, rarest-first selection, BEP-29 20-byte uTP headers with SACK, and LEDBAT congestion control.</p>
-      </article>
-      <article class="card">
-        <h2>Verified Core</h2>
-        <p>Differential checks against independent BEP vectors, Z3 SMT invariants, real mutation verification, and zero async or libp2p dependency coupling.</p>
-      </article>
-    </section>
-  </main>
-  <footer class="footer">
-    <span>moonbitstack/moonbt · v0.0.1 · Apache-2.0</span>
-    <span id="clock-readout">--:--</span>
+
+      <!-- title card stack -->
+      <div class="card-col">
+        <div class="card-stack">
+          <div class="card-back b2" aria-hidden="true"></div>
+          <div class="card-back b1" aria-hidden="true"></div>
+          <div class="card-tab">Card 001 · BitTorrent in one file</div>
+          <svg class="paperclip" viewBox="0 0 34 76" aria-hidden="true">
+            <path d="M12 18 V56 C12 64 24 64 24 56 V14 C24 4 8 4 8 14 V60 C8 72 28 72 28 60 V22" fill="none" stroke="#AEB6BA" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M12 18 V56 C12 64 24 64 24 56 V14 C24 4 8 4 8 14 V60 C8 72 28 72 28 60 V22" fill="none" stroke="#E8EEF1" stroke-width=".8" stroke-linecap="round" transform="translate(-.6,-.6)" opacity=".8"/>
+          </svg>
+
+          <article class="title-card">
+            <div class="card-kicker"><span>Moonbitstack · Seed archive</span><b>No. 001</b></div>
+            <h1>Every swarm begins as a <em>small paper seed.</em></h1>
+            <p>
+              <b>moonbt</b> is a sans-IO BitTorrent stack for MoonBit: strict Bencode, v1 and v2
+              Merkle metadata, Mainline DHT with BEP-42, Peer Wire with PEX, and uTP with LEDBAT.
+              One small file — bring your own socket.
+            </p>
+            <div class="title-actions">
+              <a class="stamp-btn" href="#drawer">Open the drawer</a>
+              <a class="link-ink" href="showcase.html">Run the live workbench</a>
+            </div>
+            <div class="card-meta"><span><b>8</b> packages</span><span><b>4</b> targets</span><span><b>0</b> sockets required</span></div>
+          </article>
+
+          <!-- rubber stamp -->
+          <svg class="rubber" viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <filter id="inkRough" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/>
+                <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+              </filter>
+              <path id="arcT" d="M 28 82 A 52 52 0 0 1 132 82"/>
+            </defs>
+            <g filter="url(#inkRough)" fill="none" stroke="#C2513A">
+              <circle cx="80" cy="80" r="70" stroke-width="3.2"/>
+              <circle cx="80" cy="80" r="61" stroke-width="1.1"/>
+              <text font-family="'Courier Prime',monospace" font-weight="700" font-size="9.4" letter-spacing="1.7" fill="#C2513A" stroke="none">
+                <textPath href="#arcT" startOffset="50%" text-anchor="middle">MOONBT · SEED ARCHIVE</textPath>
+              </text>
+              <path d="M52 96 H108" stroke-width="1"/>
+              <text x="80" y="82" text-anchor="middle" font-family="'DM Serif Display',Georgia,serif" font-style="italic" font-size="25" fill="#C2513A" stroke="none">received</text>
+              <text x="80" y="112" text-anchor="middle" font-family="'Courier Prime',monospace" font-weight="700" font-size="9.6" letter-spacing="1.6" fill="#C2513A" stroke="none">2026 · No. 001</text>
+              <circle cx="80" cy="122" r="1.6" fill="#C2513A" stroke="none"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ INDEX DRAWER ============ -->
+  <section class="drawer-zone" id="drawer">
+    <div class="wrap">
+      <div class="zone-head rv">
+        <div class="zone-tag">
+          <span class="k">Index drawer · 05 specimens</span>
+          <h2>Five chambers, <em>one card each.</em></h2>
+        </div>
+        <p class="zone-note"><b>Turn a card over</b> — the front is the field note, the back is the specimen label with the numbers that matter and a key to its live instrument.</p>
+      </div>
+
+      <div class="cabinet rv">
+        <div class="cabinet-inner">
+          <div class="cards-row" id="cards-row">
+
+            <!-- 01 BENCODE -->
+            <div class="icard-wrap">
+              <div class="itab"><span>01</span><span>BEP 3</span></div>
+              <div class="icard" role="button" tabindex="0" aria-pressed="false" aria-label="Specimen 01 Bencode. Activate to turn over.">
+                <div class="icard-inner">
+                  <div class="face front">
+                    <div class="f-no">Specimen No. 01</div>
+                    <div class="f-title">Bencode</div>
+                    <div class="f-sub">Grammatica stricta</div>
+                    <svg class="f-icon" viewBox="0 0 44 34" aria-hidden="true">
+                      <g fill="none" stroke="#2A241B" stroke-width="1.5" stroke-linecap="round"><path d="M8 6 C4 6 4 12 4 15 V19 C4 22 4 28 8 28"/><path d="M36 6 C40 6 40 12 40 15 V19 C40 22 40 28 36 28"/><path d="M17 17 H27 M22 12 V22" stroke="#B5432C"/></g>
+                    </svg>
+                    <p class="f-desc">Strict decoder for byte strings, integers, lists and dictionaries. Canonical key order or refusal — never repair.</p>
+                    <div class="f-foot"><span>Strict by design</span><b>flip</b></div>
+                  </div>
+                  <div class="face back">
+                    <div class="b-head"><b>Bencode</b><span>SPEC 01</span></div>
+                    <ul class="b-rows">
+                      <li><span>Decoder</span><i></i><b>strict</b></li>
+                      <li><span>Key order</span><i></i><b>canonical</b></li>
+                      <li><span>Integers</span><i></i><b>no leading zero</b></li>
+                      <li><span>Depth</span><i></i><b>bounded</b></li>
+                      <li><span>Size</span><i></i><b>bounded</b></li>
+                      <li><span>Spec</span><i></i><b>BEP 3</b></li>
+                    </ul>
+                    <p class="b-note">“The seed coat lets nothing through that does not belong.”</p>
+                    <div class="b-foot"><a class="b-demo" href="showcase.html#demo-bencode">Live instrument</a><span class="b-flip">turn back</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 02 META -->
+            <div class="icard-wrap">
+              <div class="itab"><span>02</span><span>BEP 3 · 52</span></div>
+              <div class="icard" role="button" tabindex="0" aria-pressed="false" aria-label="Specimen 02 Meta v1 and v2. Activate to turn over.">
+                <div class="icard-inner">
+                  <div class="face front">
+                    <div class="f-no">Specimen No. 02</div>
+                    <div class="f-title">Meta v1 &amp; v2</div>
+                    <div class="f-sub">Duplex hereditas</div>
+                    <svg class="f-icon" viewBox="0 0 44 34" aria-hidden="true">
+                      <g fill="none" stroke="#2A241B" stroke-width="1.5"><ellipse cx="15" cy="17" rx="9" ry="12"/><path d="M15 5 C20 10 20 24 15 29" stroke="#B5432C"/><path d="M15 17 H24 M24 17 C30 11 34 10 38 9 M24 17 C30 23 34 24 38 25" stroke-width="1.2"/><circle cx="38" cy="9" r="2" fill="#2A241B"/><circle cx="38" cy="25" r="2" fill="#B5432C"/></g>
+                    </svg>
+                    <p class="f-desc">Hybrid .torrent parsing: SHA-1 piece digests for v1, a SHA-256 Merkle root for v2, and magnet URIs through moonurl.</p>
+                    <div class="f-foot"><span>Hybrid ready</span><b>flip</b></div>
+                  </div>
+                  <div class="face back">
+                    <div class="b-head"><b>Meta</b><span>SPEC 02</span></div>
+                    <ul class="b-rows">
+                      <li><span>v1 digest</span><i></i><b>SHA-1 · 20 B</b></li>
+                      <li><span>v2 root</span><i></i><b>SHA-256 · 32 B</b></li>
+                      <li><span>Mode</span><i></i><b>v1 / v2 / hybrid</b></li>
+                      <li><span>Pieces</span><i></i><b>verified on add</b></li>
+                      <li><span>Magnet</span><i></i><b>parse + build</b></li>
+                      <li><span>Spec</span><i></i><b>BEP 3 · 52</b></li>
+                    </ul>
+                    <p class="b-note">“A seed may carry the old genome and the new one at once.”</p>
+                    <div class="b-foot"><a class="b-demo" href="showcase.html#demo-meta">Live instrument</a><span class="b-flip">turn back</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 03 DHT -->
+            <div class="icard-wrap">
+              <div class="itab"><span>03</span><span>BEP 5 · 42</span></div>
+              <div class="icard" role="button" tabindex="0" aria-pressed="false" aria-label="Specimen 03 Mainline DHT. Activate to turn over.">
+                <div class="icard-inner">
+                  <div class="face front">
+                    <div class="f-no">Specimen No. 03</div>
+                    <div class="f-title">Mainline DHT</div>
+                    <div class="f-sub">Radix sine servo</div>
+                    <svg class="f-icon" viewBox="0 0 44 34" aria-hidden="true">
+                      <g fill="none" stroke="#2A241B" stroke-width="1.2"><path d="M22 30 V18 M22 22 L11 13 M22 20 L33 10 M22 26 L13 28 M22 25 L32 27"/><circle cx="22" cy="17" r="3" fill="#F4ECD8" stroke="#B5432C" stroke-width="1.5"/><circle cx="11" cy="12" r="2.4" fill="#2A241B" stroke="none"/><circle cx="33" cy="9" r="2.4" fill="#B5432C" stroke="none"/><circle cx="13" cy="28" r="1.8" fill="#2A241B" stroke="none"/><circle cx="32" cy="27" r="1.8" fill="#2A241B" stroke="none"/></g>
+                    </svg>
+                    <p class="f-desc">XOR metric, k = 8 routing table and KRPC codec. Node IDs carry 21 bits of CRC32C-bound host IP — sown where they stand.</p>
+                    <div class="f-foot"><span>Serverless</span><b>flip</b></div>
+                  </div>
+                  <div class="face back">
+                    <div class="b-head"><b>DHT</b><span>SPEC 03</span></div>
+                    <ul class="b-rows">
+                      <li><span>Metric</span><i></i><b>XOR</b></li>
+                      <li><span>Buckets</span><i></i><b>k = 8</b></li>
+                      <li><span>Messages</span><i></i><b>KRPC bencode</b></li>
+                      <li><span>Node ID</span><i></i><b>21-bit prefix</b></li>
+                      <li><span>Binding</span><i></i><b>CRC32C of IP</b></li>
+                      <li><span>Spec</span><i></i><b>BEP 5 · 42</b></li>
+                    </ul>
+                    <p class="b-note">“The first twenty-one bits remember the soil it was planted in.”</p>
+                    <div class="b-foot"><a class="b-demo" href="showcase.html#demo-dht">Live instrument</a><span class="b-flip">turn back</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 04 WIRE & uTP -->
+            <div class="icard-wrap">
+              <div class="itab"><span>04</span><span>BEP 3 · 10 · 11 · 29</span></div>
+              <div class="icard" role="button" tabindex="0" aria-pressed="false" aria-label="Specimen 04 Peer Wire and uTP. Activate to turn over.">
+                <div class="icard-inner">
+                  <div class="face front">
+                    <div class="f-no">Specimen No. 04</div>
+                    <div class="f-title">Peer Wire &amp; uTP</div>
+                    <div class="f-sub">Nervus &amp; fluxus</div>
+                    <svg class="f-icon" viewBox="0 0 44 34" aria-hidden="true">
+                      <g fill="none" stroke="#2A241B" stroke-width="1.3"><rect x="4" y="6" width="16" height="9" rx="1.5"/><rect x="24" y="19" width="16" height="9" rx="1.5"/><path d="M20 10 H26 V19" stroke="#B5432C"/><path d="M6 29 C10 25 14 33 18 29 C22 25 26 33 30 29" stroke-width="1.2"/><circle cx="7" cy="9" r="1" fill="#2A241B"/><circle cx="37" cy="22" r="1" fill="#2A241B"/></g>
+                    </svg>
+                    <p class="f-desc">A 68-byte handshake, bitfields, rarest-first selection, ut_pex gossip — carried over a 20-byte uTP header with LEDBAT delay steering.</p>
+                    <div class="f-foot"><span>Yields on delay</span><b>flip</b></div>
+                  </div>
+                  <div class="face back">
+                    <div class="b-head"><b>Wire · uTP</b><span>SPEC 04</span></div>
+                    <ul class="b-rows">
+                      <li><span>Handshake</span><i></i><b>68 bytes</b></li>
+                      <li><span>Exchange</span><i></i><b>ut_pex · BEP 10</b></li>
+                      <li><span>Header</span><i></i><b>20 bytes · SACK</b></li>
+                      <li><span>Signal</span><i></i><b>timestamp diff</b></li>
+                      <li><span>Target</span><i></i><b>100 ms queue</b></li>
+                      <li><span>Spec</span><i></i><b>BEP 29</b></li>
+                    </ul>
+                    <p class="b-note">“Measure the water before deciding how fast to drink.”</p>
+                    <div class="b-foot"><a class="b-demo" href="showcase.html#demo-wire">Live instrument</a><span class="b-flip">turn back</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 05 PEX & RAREST -->
+            <div class="icard-wrap">
+              <div class="itab"><span>05</span><span>BEP 10 · 11</span></div>
+              <div class="icard" role="button" tabindex="0" aria-pressed="false" aria-label="Specimen 05 PEX and rarest-first picker. Activate to turn over.">
+                <div class="icard-inner">
+                  <div class="face front">
+                    <div class="f-no">Specimen No. 05</div>
+                    <div class="f-title">PEX &amp; Picker</div>
+                    <div class="f-sub">Gossip &amp; raritas</div>
+                    <svg class="f-icon" viewBox="0 0 44 34" aria-hidden="true">
+                      <g fill="none" stroke="#2A241B" stroke-width="1.2"><circle cx="8" cy="17" r="4.6"/><circle cx="36" cy="8" r="3.4"/><circle cx="36" cy="17" r="3.4"/><circle cx="36" cy="26" r="3.4"/><path d="M12.4 15.6 L32.4 9 M12.6 17 H32.4 M12.4 18.4 L32.4 25"/><circle cx="36" cy="17" r="3.4" fill="#B5432C" stroke="none"/><circle cx="36" cy="17" r="1.2" fill="#F4ECD8" stroke="none"/></g>
+                    </svg>
+                    <p class="f-desc">Peer Exchange shares added and dropped peers in one extended frame; the picker requests the piece the fewest peers hold.</p>
+                    <div class="f-foot"><span>Rarest first</span><b>flip</b></div>
+                  </div>
+                  <div class="face back">
+                    <div class="b-head"><b>PEX · picker</b><span>SPEC 05</span></div>
+                    <ul class="b-rows">
+                      <li><span>ut_pex</span><i></i><b>added + dropped</b></li>
+                      <li><span>Extension</span><i></i><b>id 20 · BEP 10</b></li>
+                      <li><span>Picker</span><i></i><b>rarest first</b></li>
+                      <li><span>Frames</span><i></i><b>length-prefixed</b></li>
+                      <li><span>Choke</span><i></i><b>state machine</b></li>
+                      <li><span>Spec</span><i></i><b>BEP 10 · 11</b></li>
+                    </ul>
+                    <p class="b-note">“Gossip is how a swarm remembers where the water is.”</p>
+                    <div class="b-foot"><a class="b-demo" href="showcase.html#demo-pex">Live instrument</a><span class="b-flip">turn back</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+        <div class="drawer-face">
+          <span class="brass-label">Moonbt · Specimens 01–05</span>
+          <svg class="handle" viewBox="0 0 112 42" aria-hidden="true">
+            <defs>
+              <linearGradient id="brassH" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#F0D79B"/><stop offset=".45" stop-color="#C39A4E"/><stop offset="1" stop-color="#8A662B"/>
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="104" height="34" rx="6" fill="url(#brassH)" stroke="#5E4419" stroke-width="1.2"/>
+            <path d="M22 14 C26 28 86 28 90 14" fill="none" stroke="#5E4419" stroke-width="7" stroke-linecap="round" opacity=".9"/>
+            <path d="M22 13 C26 26 86 26 90 13" fill="none" stroke="#F3DCA4" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+            <circle cx="14" cy="21" r="3.2" fill="#8A662B" stroke="#4E3913" stroke-width="1"/><circle cx="98" cy="21" r="3.2" fill="#8A662B" stroke="#4E3913" stroke-width="1"/>
+          </svg>
+        </div>
+      </div>
+      <div class="drawer-hint"><b>Flip any card</b> — front: field note · back: specimen label · every lot runs live in the <a href="showcase.html">workbench</a></div>
+    </div>
+  </section>
+
+  <!-- ============ PRESS / MATERIALS ============ -->
+  <section class="press-zone" id="press">
+    <div class="wrap">
+      <div class="zone-head rv" style="margin-bottom:30px;">
+        <div class="zone-tag">
+          <span class="k">Press sheet &amp; materials</span>
+          <h2>Kraft, glassine, <em>and two inks.</em></h2>
+        </div>
+        <p class="zone-note"><b>Object palette</b> — a cutting mat underfoot, archive paper above, and brass only where hands touch. No sockets, no libp2p, no loose ends.</p>
+      </div>
+
+      <div class="press-grid rv">
+        <div class="spec-tag">
+          <svg class="string" viewBox="0 0 92 74" aria-hidden="true">
+            <path d="M27 26 C14 22 10 34 20 44 C30 54 22 66 8 70" fill="none" stroke="#8C6A3A" stroke-width="2" stroke-linecap="round"/>
+            <path d="M27 26 C14 22 10 34 20 44 C30 54 22 66 8 70" fill="none" stroke="#5E4522" stroke-width=".7" stroke-dasharray="2 2.5"/>
+          </svg>
+          <span class="k">Type specimen</span>
+          <p class="big">A seed, <em>sown.</em></p>
+          <p class="sans">DM Serif Display — 400 / italic</p>
+          <p class="mono">6:lengthi<b>1048576</b>e 4:name <b>10:sample.bin</b></p>
+        </div>
+
+        <div class="chips-card">
+          <span class="k">Paper &amp; ink swatches</span>
+          <div class="chips">
+            <div class="chip"><i style="background:#1E3A33"></i><span>Bottle mat<em>#1E3A33</em></span></div>
+            <div class="chip"><i style="background:#C9A97A"></i><span>Kraft<em>#C9A97A</em></span></div>
+            <div class="chip"><i style="background:#E9E0C8"></i><span>Glassine<em>#E9E0C8</em></span></div>
+            <div class="chip"><i style="background:#F4ECD8"></i><span>Index<em>#F4ECD8</em></span></div>
+            <div class="chip"><i style="background:#B5432C"></i><span>Stamp<em>#B5432C</em></span></div>
+            <div class="chip"><i style="background:#2F4A5E"></i><span>Ink blue<em>#2F4A5E</em></span></div>
+          </div>
+          <p>Six papers, one mat. Kraft carries the tags; glassine shows the grid through; index cream is for anything meant to be read twice.</p>
+        </div>
+
+        <div class="note-card">
+          <span class="k">Field note</span>
+          <h3>The desk is the <em>interface.</em></h3>
+          <p>Nothing here is a web card. The tray is read under glass, the drawer pulls, the specimen cards turn over. Each motion is the gesture the object already asks for.</p>
+          <p>Type is Courier Prime and DM Serif Display; data is set in the same typewriter face that printed the label — self-hosted, no network fonts.</p>
+          <svg class="mini-seal" viewBox="0 0 160 160" aria-hidden="true">
+            <g fill="none" stroke="#B5432C" stroke-width="3">
+              <circle cx="80" cy="80" r="68"/><circle cx="80" cy="80" r="58" stroke-width="1.1" stroke-dasharray="1.4 3"/>
+              <path d="M80 116 C58 104 52 84 60 68 C66 56 80 48 80 36 C80 48 94 56 100 68 C108 84 102 104 80 116 Z" stroke-width="2.4"/>
+              <path d="M80 108 V50" stroke-width="1.6"/><path d="M80 74 L94 62 M80 88 L66 76 M80 98 L92 90" stroke-width="1.6"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="colophon" id="colophon">
+    <div class="wrap col-inner">
+      <span><b>moonbitstack/moonbt</b> 0.1.2 · Apache-2.0 · sans-IO</span>
+      <span class="col-links">
+        <a href="guide.html">Field guide</a> ·
+        <a href="api.html">API</a> ·
+        <a href="showcase.html">Workbench</a> ·
+        <a href="https://github.com/moonbitstack/moonbt">Source</a> ·
+        <a class="egg" href="clock.html" title="A small seed keeps time">Seed clock</a>
+      </span>
+      <span class="right"><i></i>Archive sealed 2026</span>
+    </div>
   </footer>
-  <script src="assets/site.js"></script>
+</main>
+
+<script src="assets/site.js"></script>
 </body>
 </html>

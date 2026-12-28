@@ -1,62 +1,212 @@
 <!doctype html>
-<html lang="en" data-theme="light" data-theme-mode="system" data-tz="auto">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>moonbt Guide</title>
+  <title>moonbt — Field Guide</title>
+  <meta name="description" content="Field guide to moonbt: install, decode Bencode strictly, build and verify v1/v2 torrents, derive BEP-42 DHT node IDs, frame Peer Wire and ut_pex, and run uTP with LEDBAT.">
+  <meta name="color-scheme" content="light dark">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
+  <script>document.documentElement.dataset.theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"; document.documentElement.classList.add("js");</script>
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="index.html">
-      <img src="assets/logo.svg" width="24" height="24" alt="">
-      <span>moon<b>bt</b></span>
-    </a>
-    <nav class="nav">
-      <a href="index.html" data-i18n="nav_home">Overview</a>
-      <a href="guide.html" class="active" data-i18n="nav_guide">Guide</a>
-      <a href="api.html" data-i18n="nav_api">API</a>
-      <a href="showcase.html" data-i18n="nav_workbench">Workbench</a>
-    </nav>
-    <div class="controls">
-      <button type="button" class="pill" id="lang-btn">ZH</button>
-      <button type="button" class="pill" id="theme-btn">Theme</button>
-      <select class="pill" id="tz-select" aria-label="Timezone">
-        <option value="auto">Local TZ</option>
-        <option value="UTC">UTC</option>
-        <option value="Asia/Shanghai">UTC+8</option>
-        <option value="Asia/Tokyo">UTC+9</option>
-        <option value="America/New_York">New York</option>
-      </select>
+<div class="mat-grid-bg" aria-hidden="true"></div>
+<div class="vignette" aria-hidden="true"></div>
+<div class="ruler-rail" aria-hidden="true"><div class="slider" id="slider"></div></div>
+
+<header class="tabbar">
+  <nav class="tabs" aria-label="Primary">
+    <a class="tab" href="index.html">Overview</a>
+    <a class="tab on" href="guide.html" aria-current="page">Guide</a>
+    <a class="tab" href="api.html">API</a>
+    <a class="tab" href="showcase.html">Workbench</a>
+  </nav>
+  <div class="mode-switch" role="group" aria-label="Colour theme">
+    <button type="button" data-mode="light" aria-pressed="false">Day</button>
+    <button type="button" data-mode="dark" aria-pressed="false">Night</button>
+  </div>
+  <a class="tab-brand" href="index.html">
+    <img class="brand-mark" src="assets/logo.svg" width="26" height="26" alt="">
+    <span>moonbt <i>· seed archive</i></span>
+  </a>
+</header>
+
+<main>
+  <section class="page-head wrap">
+    <div class="zone-tag">
+      <span class="k">Field guide · No. 002</span>
+      <h1>How to sow a <em>swarm.</em></h1>
     </div>
-  </header>
-  <main class="container">
-    <h1 data-i18n="guide_title">Guide</h1>
-    <p class="lead" data-i18n="guide_lead">Embed moonbt inside any socket or storage host without pulling libp2p or async runtime coupling.</p>
-    <div class="card" style="margin-top:24px">
-      <h2>Build and Verify a v1 Torrent</h2>
-      <pre data-lang="mbt">let payload = b"hello moonbt torrent payload!!"
+    <p class="zone-note"><b>Eight packages, one seed</b> — everything below compiles against moonbt 0.1.2 on all four targets: <code>wasm</code>, <code>wasm-gc</code>, <code>js</code> and <code>native</code>. Sockets and disks stay in your host.</p>
+  </section>
+
+  <div class="wrap doc-layout">
+    <aside class="doc-index" aria-label="Guide contents">
+      <div class="doc-index-card">
+        <span class="k">Contents</span>
+        <a href="#start">Quick start <span>01</span></a>
+        <a href="#bencode">Bencode, strictly <span>02</span></a>
+        <a href="#meta">Torrent v1 / v2 <span>03</span></a>
+        <a href="#tracker">Trackers <span>04</span></a>
+        <a href="#dht">Mainline DHT <span>05</span></a>
+        <a href="#wire">Peer Wire &amp; PEX <span>06</span></a>
+        <a href="#utp">uTP &amp; LEDBAT <span>07</span></a>
+        <a href="#boundaries">Boundaries &amp; checks <span>08</span></a>
+        <div class="idx-foot">Set in Courier Prime &amp; DM Serif Display.<br>Run every block in the <a href="showcase.html">live workbench</a>.</div>
+      </div>
+    </aside>
+
+    <article class="doc-sheet">
+      <section id="start">
+        <div class="sec-no">01 · Quick start</div>
+        <h2>Add the seed <em>to your module.</em></h2>
+        <p>moonbt is a pure Sans-IO library. It never opens a socket, spawns a task, or touches a file: you feed it byte views, it hands back values, frames, and state transitions. That is why the same code runs unchanged on browsers, servers, and embedded wasm hosts.</p>
+        <div class="doc-facts">
+          <div class="doc-fact"><b>8</b><span>packages</span></div>
+          <div class="doc-fact"><b>4</b><span>build targets</span></div>
+          <div class="doc-fact"><b>0</b><span>sockets required</span></div>
+          <div class="doc-fact"><b>5</b><span>live instruments</span></div>
+        </div>
+        <pre data-lang="sh">moon add moonbitstack/moonbt</pre>
+        <p>Then build a v1 torrent from a payload, parse it back, and verify that both pieces match their SHA-1 digests:</p>
+<pre data-lang="mbt">let payload = b"hello moonbt torrent payload!!"
 let raw = @meta.build_torrent_v1("hello.bin", payload[:], 16)
 let torrent = @meta.parse_torrent(raw[:])
 assert_eq(torrent.piece_count(), 2)
 assert_true(torrent.verify_piece_v1(0, payload[:16]))</pre>
-    </div>
-    <div class="card" style="margin-top:16px">
-      <h2>Derive and Check BEP-42 DHT Node IDs</h2>
-      <pre data-lang="mbt">let ip = @moonip.Addr::parse("124.31.75.21")
+        <div class="doc-callout"><b>Try it live.</b> The same call is wired to instrument 02 of the <a href="showcase.html#demo-meta">workbench</a>, compiled to JavaScript straight from this repository.</div>
+      </section>
+
+      <section id="bencode">
+        <div class="sec-no">02 · Bencode, strictly</div>
+        <h2>Refuse first, <em>decode second.</em></h2>
+        <p>BEP-3 has four types: byte strings, integers, lists and dictionaries. moonbt keeps the decoder strict — dictionary keys must arrive in ascending raw-byte order, integers cannot carry leading zeros or negative zero, nesting depth and total size are bounded, and trailing bytes are refused.</p>
+<pre data-lang="mbt">let bencode_raw = b"d3:bar4:spam3:fooi42ee"
+let value = @bencode.decode(bencode_raw[:])
+assert_eq(@bencode.encode(value), bencode_raw)
+assert_eq(value.get_str_key("foo").bind(fn(v) { v.as_int() }), Some(42L))
+let bad : Result[@bencode.Value, @spec.Refused] = Ok(@bencode.decode(b"i03e"[:])) catch { e => Err(e) }
+assert_true(bad is Err(_))</pre>
+        <p>Use <code>Limits</code> when reading untrusted input and <code>decode_prefix</code> when a stream carries a message followed by more bytes. The canonical encoder always sorts dictionary keys by raw bytes, so <code>encode(decode(x))</code> is a stable normal form.</p>
+      </section>
+
+      <section id="meta">
+        <div class="sec-no">03 · Torrent metadata</div>
+        <h2>Two genomes, <em>one packet.</em></h2>
+        <p><code>parse_torrent</code> reads v1, v2 and hybrid metainfo files. The info-hash is either <code>BTIH</code> (SHA-1 over the info dictionary) or <code>BTMH</code> (SHA-256), and every piece can be checked before it is written to your store. <code>magnet:</code> URIs share the same parser family through <code>moonurl</code>.</p>
+<pre data-lang="mbt">let leaf_a = Bytes::make(32, b'\x11')
+let leaf_b = Bytes::make(32, b'\x22')
+let root = @meta.merkle_root_v2([leaf_a, leaf_b])
+assert_eq(root.length(), 32)
+let magnet = "magnet:?xt=urn:btih:0123456789abcdef0123456789abcdef01234567&dn=demo"
+let parsed_magnet = @meta.parse_magnet(magnet)
+assert_eq(parsed_magnet.info_hash.hex(), "0123456789abcdef0123456789abcdef01234567")
+assert_eq(parsed_magnet.display_name, Some("demo"))</pre>
+        <p>For v2 files the pieces root is a SHA-256 Merkle tree over the per-piece SHA-256 leaves; odd leaves are padded with zero hashes to a power of two. The workbench computes that root over your payload in instrument 02.</p>
+      </section>
+
+      <section id="tracker">
+        <div class="sec-no">04 · Trackers</div>
+        <h2>Ask the way <em>the protocol asks.</em></h2>
+        <p>HTTP and HTTPS announce requests and responses are encoded and parsed as bytes; BEP-15 UDP connect and announce messages are framed with the magic protocol id and transaction ids. Compact peer lists for IPv4 and IPv6 are decoded through <code>moonip</code>.</p>
+<pre data-lang="mbt">let req = @tracker.encode_udp_connect_req(0x11223344U)
+assert_eq(req.length(), 16)
+let peer = @moonip.AddrPort::parse("198.51.100.7:51413")
+let compact = @tracker.encode_compact_v4([peer])
+let peers = @tracker.decode_compact_v4(compact[:])
+assert_eq(peers, [peer])</pre>
+        <p>The tracker package never sends anything; it returns request bytes for your transport and parses the response buffers you bring back.</p>
+      </section>
+
+      <section id="dht">
+        <div class="sec-no">05 · Mainline DHT</div>
+        <h2>Rooted where it is <em>sown.</em></h2>
+        <p>Mainline Kademlia keeps a routing table of <code>k = 8</code> buckets ordered by XOR distance. BEP-42 binds a node ID to its host: the top 21 bits come from a CRC32C hash of the IP address, the remaining 147 bits are free for a seeded tail, and <code>verify_node_id</code> re-checks the binding for incoming KRPC traffic.</p>
+<pre data-lang="mbt">let ip = @moonip.Addr::parse("124.31.75.21")
 let nid = @dht.generate_node_id(ip, b'\x01')
-assert_true(@dht.verify_node_id(nid, ip))</pre>
-    </div>
-    <div class="card" style="margin-top:16px">
-      <h2>Architecture Boundaries</h2>
-      <p>Implement <code>PieceStore</code>, <code>DhtTransport</code>, <code>SwarmTransport</code>, and <code>PeerListener</code> in your runtime. <code>moonbt</code> remains pure Sans-IO across <code>native</code>, <code>wasm</code>, <code>wasm-gc</code>, and <code>js</code>.</p>
-    </div>
-  </main>
-  <footer class="footer">
-    <span>moonbitstack/moonbt · v0.0.1 · Apache-2.0</span>
-    <span id="clock-readout">--:--</span>
-  </footer>
-  <script src="assets/site.js"></script>
+assert_true(@dht.verify_node_id(nid, ip))
+assert_eq(nid.hex()[:5], "5fbfb")
+let ping = @dht.encode_krpc_ping(b"aa", nid)
+assert_true(ping.length() > 0)</pre>
+        <p>KRPC queries and responses are plain Bencode dictionaries; <code>encode_krpc_ping</code>, <code>encode_krpc_find_node</code>, <code>encode_krpc_get_peers</code> and <code>decode_krpc</code> cover the wire side, while <code>RoutingTable</code> handles insertion and closest-node lookup.</p>
+      </section>
+
+      <section id="wire">
+        <div class="sec-no">06 · Peer Wire &amp; PEX</div>
+        <h2>Sixty-eight bytes <em>to say hello.</em></h2>
+        <p>A Peer Wire connection starts with a fixed 68-byte handshake, then every message is a 4-byte big-endian length followed by an id and payload. moonbt frames all eleven core messages, tracks remote bitfields, and layers BEP-10 extensions on top so BEP-11 <code>ut_pex</code> peer gossip and BEP-9 metadata exchange travel as ordinary extended frames.</p>
+<pre data-lang="mbt">let info_hash = Bytes::make(20, b'\x42')
+let peer_id = @utf8.encode("-MB0001-012345678901")
+let handshake = @wire.Handshake::new(info_hash, peer_id)
+assert_eq(handshake.encode().length(), 68)
+let frame = @wire.encode_message(@wire.Message::Interested)
+let decoded = @wire.decode_frame(frame[:])
+assert_true(decoded is Some(_))
+let p1 = @moonip.AddrPort::parse("203.0.113.1:6881")
+let pex = @wire.encode_ut_pex([p1], [])
+let (added, dropped) = @wire.decode_ut_pex(pex[:])
+assert_eq(added, [p1])
+assert_eq(dropped.length(), 0)
+let have_bf = @wire.Bitfield::new(3)
+have_bf.set(0)
+let peer_a = @wire.Bitfield::new(3)
+peer_a.set(1)
+peer_a.set(2)
+let peer_b = @wire.Bitfield::new(3)
+peer_b.set(1)
+assert_eq(@wire.pick_rarest_piece(have_bf, [peer_a, peer_b]), Some(2))</pre>
+        <p>The rarest-first picker returns the missing piece held by the fewest of the supplied peers, which is what makes scarce pieces replicate early in a swarm. <code>PeerSession</code> tracks choke and interest flags plus transferred byte counters for your host loop.</p>
+      </section>
+
+      <section id="utp">
+        <div class="sec-no">07 · uTP &amp; LEDBAT</div>
+        <h2>Yield before the <em>queue fills.</em></h2>
+        <p>uTP runs over UDP with a 20-byte header, sequence numbers and optional SACK. <code>UtpConn</code> is the Sans-IO state machine for SYN, data, FIN and reset packets; <code>LedbatController</code> turns one-way delay measurements into a congestion window that backs off as queuing delay grows toward its 100 ms target.</p>
+<pre data-lang="mbt">let client = @utp.UtpConn::new(100)
+let server = @utp.UtpConn::new(200)
+let syn = client.make_syn(1000U)
+let syn_ack = server.on_packet(syn, 1200U).unwrap()
+let _ = client.on_packet(syn_ack, 1500U)
+assert_eq(client.state, @utp.ConnState::Connected)
+let controller = @utp.LedbatController::new(initial_cwnd=10000L)
+let base = controller.on_ack(20_000L, 1500L)
+let after = controller.on_ack(220_000L, 1500L)
+assert_true(after < base)
+assert_eq(controller.on_timeout(), controller.min_cwnd)</pre>
+        <p>Feed packets in with their receive timestamps and write back whatever <code>on_packet</code> returns; the state machine never looks at a clock of its own. Instrument 04 of the workbench runs the handshake and one congestion step with your chosen delay.</p>
+      </section>
+
+      <section id="boundaries">
+        <div class="sec-no">08 · Boundaries &amp; verification</div>
+        <h2>Pure core, <em>honest edges.</em></h2>
+        <p>Four traits describe everything the host owns: <code>PieceStore</code> for piece bytes, <code>DhtTransport</code> for datagrams, <code>SwarmTransport</code> for peer connections, and <code>PeerListener</code> for inbound handshakes. Implement them over <code>moonnet</code>, a browser transport, or an in-memory test harness — moonbt itself stays free of async runtimes and never depends on <code>moonp2p</code>.</p>
+        <p>Every release is checked across all four targets, plus differential vectors and proof bounds:</p>
+<pre data-lang="sh">moon check --target all --deny-warn
+moon test --target all
+python3 scripts/verify_difftest.py
+python3 scripts/verify_formal.py</pre>
+        <p>The conformance suite pins official vectors such as BEP-42 <code>124.31.75.21</code> (seed <code>1</code> → 21-bit prefix <code>5fbfb8</code>), canonical Bencode ordering, BEP-15 UDP framing, BEP-29 SACK framing, and BEP-52 Merkle roots.</p>
+        <div class="doc-callout"><b>One more thing.</b> The footer of every page hides a seed clock — a five-ring germination dial that also runs the same five protocols. Look for <a href="clock.html">Seed clock</a>.</div>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer class="colophon" id="colophon">
+  <div class="wrap col-inner">
+    <span><b>moonbitstack/moonbt</b> 0.1.2 · Apache-2.0 · sans-IO</span>
+    <span class="col-links">
+      <a href="guide.html">Field guide</a> ·
+      <a href="api.html">API</a> ·
+      <a href="showcase.html">Workbench</a> ·
+      <a href="https://github.com/moonbitstack/moonbt">Source</a> ·
+      <a class="egg" href="clock.html" title="A small seed keeps time">Seed clock</a>
+    </span>
+    <span class="right"><i></i>Archive sealed 2026</span>
+  </div>
+</footer>
+
+<script src="assets/site.js"></script>
 </body>
 </html>
