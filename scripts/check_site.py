@@ -102,6 +102,7 @@ def main() -> int:
     required = [
         *PAGES,
         "assets/logo.svg",
+        "assets/logo-stamp.svg",
         "assets/site.css",
         "assets/site.js",
         "assets/clock.css",
@@ -110,13 +111,20 @@ def main() -> int:
     for rel in required:
         need((DOCS / rel).is_file(), f"missing docs/{rel}")
 
-    # ---- logo -------------------------------------------------------------
-    logo = (DOCS / "assets/logo.svg").read_text(encoding="utf-8")
-    need("xmlns=" in logo, "logo.svg missing xmlns")
-    need("viewBox=" in logo, "logo.svg missing viewBox")
-    logo_refs = logo.replace("http://www.w3.org/2000/svg", "")
-    need("http://" not in logo_refs and "https://" not in logo_refs, "logo.svg references remote assets")
-    need(len(logo) < 20000, "logo.svg unexpectedly large")
+    # ---- logos ------------------------------------------------------------
+    # logo.svg is the site mark (Archive Cream); logo-stamp.svg is the paper
+    # stamp reserved for the Seed Clock easter egg page.
+    for name in ["logo.svg", "logo-stamp.svg"]:
+        logo = (DOCS / "assets" / name).read_text(encoding="utf-8")
+        need("xmlns=" in logo, f"{name} missing xmlns")
+        need("viewBox=" in logo, f"{name} missing viewBox")
+        logo_refs = logo.replace("http://www.w3.org/2000/svg", "")
+        need("http://" not in logo_refs and "https://" not in logo_refs, f"{name} references remote assets")
+        need(len(logo) < 20000, f"{name} unexpectedly large")
+    need(
+        (DOCS / "assets/logo-stamp.svg").read_text(encoding="utf-8") != (DOCS / "assets/logo.svg").read_text(encoding="utf-8"),
+        "logo-stamp.svg must stay a distinct colourway from logo.svg",
+    )
 
     # ---- stylesheets ------------------------------------------------------
     css = (DOCS / "assets/site.css").read_text(encoding="utf-8")
@@ -173,7 +181,11 @@ def main() -> int:
 
         sheet = "assets/clock.css" if page == "clock.html" else "assets/site.css"
         need(f'href="{sheet}"' in html, f"{page}: missing {sheet}")
-        need('href="assets/logo.svg"' in html, f"{page}: missing favicon logo")
+        icon = "assets/logo-stamp.svg" if page == "clock.html" else "assets/logo.svg"
+        need(f'href="{icon}"' in html, f"{page}: missing favicon {icon}")
+        if page == "clock.html":
+            need(html.count("assets/logo-stamp.svg") >= 3, "clock.html: stamp logo should drive icon, header and footer")
+            need('src="assets/logo.svg"' not in html, "clock.html: should not fall back to the site logo")
 
         root = parse(page)
         body = next((n for n in walk(root) if n.tag == "body"), None)
