@@ -8,7 +8,11 @@ pub fn demo_dht_bep42(String, Int32) -> String
 
 pub fn demo_meta(String, String, Int32) -> String
 
+pub fn demo_meta_v2(String, String, Int32) -> String
+
 pub fn demo_swarm_utp(Int32, Int32) -> String
+
+pub fn demo_wire_pex() -> String
 
 // Errors
 
