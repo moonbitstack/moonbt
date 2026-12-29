@@ -140,12 +140,39 @@ def main() -> int:
     need("scheduled" not in css, "site.css still mentions scheduled theme")
     for wrong in ["data-theme-mode", "font-synthesis"]:
         need(wrong not in css, f"site.css contains legacy token {wrong!r}")
-    # every local font referenced by the stylesheets must exist
+    # every local font referenced by the stylesheets must exist, and both
+    # stylesheets must isolate scrollbar-width/color inside @supports and
+    # disable contextual ligatures on interactive controls.
+    def strip_supports(text: str) -> str:
+        return re.sub(
+            r"@supports\s+not\s+selector\(::-webkit-scrollbar\)\s*\{(?:[^{}]|\{[^{}]*\})*\}",
+            "",
+            text,
+            flags=re.S,
+        )
+
     for sheet in ["site.css", "clock.css"]:
         text = (DOCS / "assets" / sheet).read_text(encoding="utf-8")
         for font in re.findall(r"url\('([^']+)'\)", text):
             need((DOCS / "assets" / font).is_file(), f"{sheet} references missing asset {font}")
         need("fonts.googleapis" not in text and "fonts.gstatic" not in text, f"{sheet} still loads network fonts")
+        need("@supports not selector(::-webkit-scrollbar)" in text, f"{sheet} missing @supports scrollbar isolation")
+        stripped = strip_supports(text)
+        need("scrollbar-width" not in stripped and "scrollbar-color" not in stripped, f"{sheet} leaks scrollbar-width/color outside @supports")
+        need("no-contextual" in text, f"{sheet} missing font-variant-ligatures: no-contextual")
+        need(
+            re.search(r"html,\s*button,\s*input,\s*textarea,\s*select\s*\{[^}]*no-contextual", text) is not None,
+            f"{sheet} must set no-contextual on html, button, input, textarea, select",
+        )
+    # no rounded single-side border arc-hooks on .field input
+    field_input = re.search(r"\.field input\s*\{([^}]*)\}", css)
+    if field_input:
+        body_css = field_input.group(1)
+        if re.search(r"border-(?:top|right|bottom|left)\s*:", body_css):
+            need(
+                re.search(r"border-radius\s*:\s*0\s*;", body_css) is not None,
+                "site.css: .field input uses single-side border with non-zero border-radius (arc-hook)",
+            )
 
     # ---- shared script ----------------------------------------------------
     js = (DOCS / "assets" / "site.js").read_text(encoding="utf-8")
@@ -273,6 +300,7 @@ def main() -> int:
         if page == "api.html":
             pkgs = [n for n in walk(body) if n.tag == "section" and "api-pkg" in classes(n)]
             need(len(pkgs) >= 8, f"api.html: expected generated package sections, found {len(pkgs)}")
+            need("scripts/gen_api.py" not in html, "api.html: internal gen_api.py instruction leaked into public copy")
 
         if page == "clock.html":
             need('class="clock-page"' in html, "clock.html: missing clock-page scope")

@@ -78,7 +78,7 @@
             <circle cx="320" cy="320" r="294" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
             <circle cx="320" cy="320" r="266" fill="none" stroke="var(--ink)" stroke-width="1" opacity=".55"/>
             <circle cx="320" cy="320" r="303" fill="none" stroke="var(--paper)" stroke-width="13" opacity=".85"/>
-            <text font-family="'Space Mono',monospace" font-weight="700" font-size="10.2" letter-spacing="2.6" fill="var(--ink)">
+            <text font-family="'Space Mono',monospace" font-weight="700" font-size="10.2" letter-spacing="2.6" fill="var(--ink)" dominant-baseline="central">
               <textPath href="#ringTextPath" startOffset="0">MOONBT · SANS-IO BITTORRENT STACK · EIGHT PACKAGES · FOUR TARGETS · BEP 3 · 15 · 29 · 42 · 52 · MOONBT · SANS-IO BITTORRENT STACK · EIGHT PACKAGES · FOUR TARGETS · BEP 3 · 15 · 29 · 42 · 52 · </textPath>
             </text>
             <g id="ticks"></g>
@@ -86,9 +86,10 @@
             <g id="rims"></g>
             <g id="labels"></g>
             <g id="hand">
-              <path d="M320 30 L327 44 H313 Z" fill="#EC5B3F" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>
-              <circle cx="320" cy="53" r="6.5" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2"/>
-              <circle cx="320" cy="53" r="2.4" fill="#EC5B3F"/>
+              <path d="M320 32 L327 45 H313 Z" fill="#EC5B3F" stroke="var(--paper)" stroke-width="2.5" stroke-linejoin="round" paint-order="stroke"/>
+              <path d="M320 32 L327 45 H313 Z" fill="#EC5B3F" stroke="var(--ink)" stroke-width="1.8" stroke-linejoin="round"/>
+              <circle cx="320" cy="54" r="6" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+              <circle cx="320" cy="54" r="2.2" fill="#EC5B3F"/>
             </g>
           </svg>
 
@@ -277,13 +278,26 @@
     const rim = el("path", { d: sectorPath(R_IN - 1.5, R_OUT + 1.5, a0 + .2, a1 - .2), class: "rim" }, rimsG);
     rimEls.push(rim);
 
-    const [lx, ly] = pt(R_LABEL, mid);
-    const g = el("g", { "pointer-events": "none", "text-anchor": "middle" }, labelsG);
-    el("text", { x: lx.toFixed(2), y: (ly - 5).toFixed(2), "font-family": "'Space Mono',monospace", "font-weight": "700",
-      "font-size": "7.8", "letter-spacing": "1.0", fill: ring.text, opacity: ".92" }, g)
+    const defs = document.querySelector("#dial-svg defs");
+    const bottomHalf = Math.cos((mid * Math.PI) / 180) < 0;
+    const arcD = (r, rev) => {
+      const [sx, sy] = pt(r, rev ? a1 : a0);
+      const [ex, ey] = pt(r, rev ? a0 : a1);
+      return "M" + sx.toFixed(2) + " " + sy.toFixed(2) + " A" + r + " " + r + " 0 0 " + (rev ? 0 : 1) + " " + ex.toFixed(2) + " " + ey.toFixed(2);
+    };
+    const idSub = "lbl-sub-" + i;
+    const idName = "lbl-name-" + i;
+    el("path", { id: idSub, d: arcD(bottomHalf ? 200 : 228, bottomHalf), fill: "none" }, defs);
+    el("path", { id: idName, d: arcD(bottomHalf ? 226 : 200, bottomHalf), fill: "none" }, defs);
+
+    const g = el("g", { "pointer-events": "none" }, labelsG);
+    const tSub = el("text", { "font-family": "'Space Mono',monospace", "font-weight": "700",
+      "font-size": "8.2", "letter-spacing": "0.9", fill: ring.text, opacity: ".94", "dominant-baseline": "central" }, g);
+    el("textPath", { href: "#" + idSub, startOffset: "50%", "text-anchor": "middle" }, tSub)
       .textContent = ring.no + " / " + ring.bep.toUpperCase();
-    el("text", { x: lx.toFixed(2), y: (ly + 11).toFixed(2), "font-family": "'Space Grotesk',sans-serif", "font-weight": "700",
-      "font-size": "13", "letter-spacing": "-.1", fill: ring.text }, g)
+    const tName = el("text", { "font-family": "'Space Grotesk',sans-serif", "font-weight": "700",
+      "font-size": "13.5", "letter-spacing": "0.2", fill: ring.text, "dominant-baseline": "central" }, g);
+    el("textPath", { href: "#" + idName, startOffset: "50%", "text-anchor": "middle" }, tName)
       .textContent = ring.name;
 
     ring._mid = mid;
