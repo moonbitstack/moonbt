@@ -164,14 +164,14 @@ html::-webkit-scrollbar { display: none; }
   padding: 2px;
   font-family: var(--mono);
   font-weight: 700;
-  font-size: 8.5px;
-  letter-spacing: .14em;
+  font-size: 10px;
+  letter-spacing: .12em;
   text-transform: uppercase;
 }
 .mode-switch button { padding: 4px 10px 3px; border-radius: 999px; color: var(--ink); transition: background .2s, color .2s; }
 .mode-switch button.on { background: var(--ink); color: var(--paper); }
 .mode-switch button:hover:not(.on) { background: rgba(128, 128, 128, .16); }
-.back-link { font-family: var(--mono); font-weight: 700; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink); border-bottom: 1.5px solid var(--ink); padding-bottom: 2px; }
+.back-link { font-family: var(--mono); font-weight: 700; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink); border-bottom: 1.5px solid var(--ink); padding-bottom: 2px; }
 .back-link:hover { color: var(--tomato-d); border-color: var(--tomato-d); }
 
 /* hero poster */
@@ -248,22 +248,22 @@ html::-webkit-scrollbar { display: none; }
 .dial-centre::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 1px dashed var(--line); pointer-events: none; }
 .dc-top { display: flex; align-items: center; gap: 8px; margin-bottom: 2px; }
 .dc-no { font-family: var(--disp); font-size: clamp(34px, 3.5vw, 47px); line-height: .9; color: var(--tomato); letter-spacing: -.03em; }
-.dc-bep { font-family: var(--mono); font-weight: 700; font-size: clamp(7px, .7vw, 8.5px); letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); border: 1.5px solid var(--line); border-radius: 999px; padding: 2px 6px 1px; white-space: nowrap; }
+.dc-bep { font-family: var(--mono); font-weight: 700; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); border: 1.5px solid var(--line); border-radius: 999px; padding: 2px 6px 1px; white-space: nowrap; }
 .dc-name { font-family: var(--sans); font-weight: 700; font-size: clamp(15px, 1.5vw, 21px); letter-spacing: -.015em; line-height: 1.08; margin: 1px 0 6px; }
-.dc-desc { font-family: var(--sans); font-size: clamp(9.6px, .9vw, 12px); line-height: 1.48; color: var(--ink-2); margin: 0; max-width: 25ch; }
-.dc-foot { font-family: var(--mono); font-size: 6.8px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); opacity: .7; margin-top: 7px; }
+.dc-desc { font-family: var(--sans); font-size: clamp(10px, .92vw, 12px); line-height: 1.48; color: var(--ink-2); margin: 0; max-width: 25ch; }
+.dc-foot { font-family: var(--mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); opacity: .78; margin-top: 7px; }
 .dial-centre.swap .dc-no,
 .dial-centre.swap .dc-name,
 .dial-centre.swap .dc-desc { animation: pop .38s ease both; }
 @keyframes pop { 0% { opacity: 0; transform: translateY(6px) scale(.97); } 100% { opacity: 1; transform: none; } }
-.dial-caption { display: flex; justify-content: space-between; gap: 16px; width: 100%; max-width: 600px; margin: 10px 0 0 auto; font-family: var(--mono); font-weight: 700; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); }
+.dial-caption { display: flex; justify-content: space-between; gap: 16px; width: 100%; max-width: 600px; margin: 10px 0 0 auto; font-family: var(--mono); font-weight: 700; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
 .dial-caption span { white-space: nowrap; }
 .dial-caption span:last-child { color: var(--tomato-d); }
 
 /* ticker */
 .ticker { width: 100vw; overflow: hidden; background: var(--ticker-bg); color: var(--ticker-ink); border-top: 2.5px solid var(--ticker-line); border-bottom: 2.5px solid var(--ticker-line); padding: 12px 0; position: relative; z-index: 3; }
-.ticker-track { display: flex; gap: 0; width: max-content; animation: tick 38s linear infinite; will-change: transform; }
-.ticker-track span { font-family: var(--mono); font-weight: 700; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; padding-right: 8px; }
+.ticker-track { display: flex; gap: 0; width: max-content; animation: tick 38s linear infinite 2s; will-change: transform; }
+.ticker-track span { font-family: var(--mono); font-weight: 700; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; white-space: nowrap; padding: 0 12px 0 24px; }
 .ticker-track span em { font-style: normal; color: var(--butter); }
 .ticker-track span i { font-style: normal; color: var(--tomato); }
 @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -292,9 +292,9 @@ html::-webkit-scrollbar { display: none; }
 }
 .band:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--band-shadow, #1B4236); }
 .band::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(circle, rgba(243, 236, 219, .22) 1px, transparent 1.3px); background-size: 5px 5px; mix-blend-mode: screen; }
-.band .b-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-weight: 700; font-size: 9px; letter-spacing: .16em; text-transform: uppercase; position: relative; z-index: 1; }
+.band .b-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-weight: 700; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; position: relative; z-index: 1; }
 .band .b-name { font-family: var(--disp); font-weight: 400; font-size: clamp(23px, 2.1vw, 31px); line-height: .94; letter-spacing: -.02em; text-transform: lowercase; margin: auto 0 8px; position: relative; z-index: 1; }
-.band .b-desc { font-family: var(--mono); font-size: 9.5px; line-height: 1.55; letter-spacing: .01em; position: relative; z-index: 1; opacity: .92; }
+.band .b-desc { font-family: var(--mono); font-size: 10px; line-height: 1.55; letter-spacing: .01em; position: relative; z-index: 1; opacity: .92; }
 .band .b-no { position: absolute; right: 12px; top: 38px; font-family: var(--disp); font-size: 72px; line-height: .85; letter-spacing: -.05em; opacity: .09; pointer-events: none; z-index: 0; }
 .band.c-pine { background: #1B4236; color: #F3ECDB; --band-shadow: #EBCB89; }
 .band.c-pine .b-top { color: #F2B84B; }
@@ -314,15 +314,15 @@ html::-webkit-scrollbar { display: none; }
 .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 4px; }
 .sw { border: 2px solid var(--ink); border-radius: 2px; overflow: hidden; background: var(--paper); box-shadow: 3px 3px 0 var(--ink); }
 .sw i { display: block; height: 70px; }
-.sw span { display: block; padding: 6px 7px 7px; font-family: var(--mono); font-weight: 700; font-size: 8px; letter-spacing: .06em; text-transform: uppercase; line-height: 1.5; color: var(--ink); border-top: 2px solid var(--ink); }
+.sw span { display: block; padding: 6px 7px 7px; font-family: var(--mono); font-weight: 700; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; line-height: 1.45; color: var(--ink); border-top: 2px solid var(--ink); }
 .sw span em { display: block; font-style: normal; font-weight: 400; color: var(--ink-2); }
 .type-spec .big { font-family: var(--disp); font-size: clamp(34px, 3.4vw, 48px); line-height: .9; letter-spacing: -.035em; margin-bottom: 8px; }
 .type-spec .sans { font-family: var(--sans); font-weight: 600; font-size: 15px; margin-bottom: 8px; }
 .type-spec .mono { font-family: var(--mono); font-size: 11px; color: var(--ink-2); word-break: break-all; }
 .type-spec .rule { height: 1px; background: var(--line); margin: 10px 0; }
-.type-spec .lbl { font-family: var(--mono); font-weight: 700; font-size: 8px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 2px; }
+.type-spec .lbl { font-family: var(--mono); font-weight: 700; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 2px; }
 
-.clock-footer { border-top: 2.5px solid var(--ink); margin-top: 34px; padding: 20px 0 30px; display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; font-family: var(--mono); font-weight: 700; font-size: 9.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink-2); }
+.clock-footer { border-top: 2.5px solid var(--ink); margin-top: 34px; padding: 20px 0 30px; display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; font-family: var(--mono); font-weight: 700; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; color: var(--ink-2); }
 .clock-footer a:hover { color: var(--tomato-d); }
 .clock-footer b { color: var(--ink); font-weight: 700; }
 

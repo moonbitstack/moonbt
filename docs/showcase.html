@@ -40,7 +40,7 @@
     </div>
     <div>
       <span class="bench-status" id="engine-state"><i></i><span>Loading engine…</span></span>
-      <p class="zone-note" style="margin-top:10px;"><b>Compiled from MoonBit</b> — every result below comes from the same <code>src/examples/browser</code> package, built to JavaScript and loaded in this page. No server, no sockets.</p>
+      <p class="zone-note" style="margin-top:10px;"><b>Compiled from MoonBit to JavaScript</b> — runs locally in your browser. No server, no sockets.</p>
     </div>
   </section>
 
@@ -164,7 +164,7 @@
   </div>
 
   <p class="bench-foot wrap">
-      The engine is built from <code>src/examples/browser</code> with <code>moon build --target js --release</code>.
+      Compiled from MoonBit to JavaScript — runs locally in your browser.
       Read the <a href="guide.html">field guide</a> for the MoonBit API, or return to the <a href="index.html">archive desk</a>.
   </p>
 </main>
@@ -239,9 +239,9 @@ try {
   state.lastElementChild.textContent = "Engine ready · 6 exports";
   runAll();
 } catch (err) {
-  state.lastElementChild.textContent = "Engine not built";
+  state.lastElementChild.textContent = "Static preview";
   outputs.forEach((id) => {
-    $(id).textContent = "The browser engine is built by CI (moon build --target js --release src/examples/browser).";
+    $(id).textContent = "Static preview (compile browser bundle for live execution)";
   });
 }
 </script>

@@ -279,7 +279,7 @@
     rimEls.push(rim);
 
     const defs = document.querySelector("#dial-svg defs");
-    const bottomHalf = Math.cos((mid * Math.PI) / 180) < 0;
+    const bottomHalf = Math.cos((mid * Math.PI) / 180) <= 0.01;
     const arcD = (r, rev) => {
       const [sx, sy] = pt(r, rev ? a1 : a0);
       const [ex, ey] = pt(r, rev ? a0 : a1);
@@ -287,12 +287,12 @@
     };
     const idSub = "lbl-sub-" + i;
     const idName = "lbl-name-" + i;
-    el("path", { id: idSub, d: arcD(bottomHalf ? 200 : 228, bottomHalf), fill: "none" }, defs);
-    el("path", { id: idName, d: arcD(bottomHalf ? 226 : 200, bottomHalf), fill: "none" }, defs);
+    el("path", { id: idSub, d: arcD(bottomHalf ? 196 : 222, bottomHalf), fill: "none" }, defs);
+    el("path", { id: idName, d: arcD(bottomHalf ? 222 : 196, bottomHalf), fill: "none" }, defs);
 
     const g = el("g", { "pointer-events": "none" }, labelsG);
     const tSub = el("text", { "font-family": "'Space Mono',monospace", "font-weight": "700",
-      "font-size": "8.2", "letter-spacing": "0.9", fill: ring.text, opacity: ".94", "dominant-baseline": "central" }, g);
+      "font-size": "10", "letter-spacing": "0.6", fill: ring.text, opacity: ".94", "dominant-baseline": "central" }, g);
     el("textPath", { href: "#" + idSub, startOffset: "50%", "text-anchor": "middle" }, tSub)
       .textContent = ring.no + " / " + ring.bep.toUpperCase();
     const tName = el("text", { "font-family": "'Space Grotesk',sans-serif", "font-weight": "700",

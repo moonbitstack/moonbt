@@ -103,7 +103,7 @@ def render(pkgs: list[dict]) -> str:
       <span class="k">Catalogue · No. 003</span>
       <h1>API <em>catalogue.</em></h1>
     </div>
-    <p class="zone-note"><b>{len(pkgs)} packages · {total} entries</b> — read straight from each <code>pkg.generated.mbti</code> interface file.</p>
+    <p class="zone-note"><b>{len(pkgs)} packages · {total} entries</b> — Complete API catalogue across all {len(pkgs)} packages.</p>
   </section>
 
   <div class="wrap api-layout">
