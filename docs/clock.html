@@ -352,7 +352,8 @@
     const doc = document.documentElement;
     const max = doc.scrollHeight - innerHeight;
     const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
-    thumb.style.transform = "translateY(" + (p * (innerHeight - 64)) + "px)";
+    const railH = thumb.parentElement ? thumb.parentElement.clientHeight : (innerHeight - 82);
+    thumb.style.transform = "translateY(" + (p * Math.max(0, railH - thumb.offsetHeight)) + "px)";
   }
   addEventListener("scroll", () => {
     if (!ticking) { ticking = true; requestAnimationFrame(sync); }

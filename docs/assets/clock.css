@@ -117,7 +117,7 @@ body.clock-page button { font: inherit; color: inherit; background: none; border
 html[data-theme="dark"] .grain { mix-blend-mode: screen; opacity: .28; filter: invert(1); }
 
 /* riso scrollbar */
-.fbar { position: fixed; top: 0; right: 7px; bottom: 0; width: 10px; z-index: 95; pointer-events: none; }
+.fbar { position: fixed; top: 62px; right: 7px; bottom: 20px; width: 10px; z-index: 95; pointer-events: none; }
 .fbar .thumb {
   position: absolute;
   left: 0;

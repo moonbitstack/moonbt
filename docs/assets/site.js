@@ -116,7 +116,9 @@
       ticking = false;
       const max = root.scrollHeight - window.innerHeight;
       const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      slider.style.transform = "translateY(" + (p * (window.innerHeight - 64)) + "px)";
+      const rail = slider.parentElement;
+      const travel = Math.max(0, (rail ? rail.clientHeight : window.innerHeight - 78) - slider.offsetHeight);
+      slider.style.transform = "translateY(" + (p * travel) + "px)";
     };
     window.addEventListener(
       "scroll",
