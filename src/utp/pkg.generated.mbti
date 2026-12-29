@@ -25,13 +25,16 @@ pub(all) enum ConnState {
 pub struct LedbatController {
   target_us : Int64
   mut base_delay_us : Int64
+  base_history : Array[(Int64, Int64)]
+  history_window_us : Int64
   mut cwnd : Int64
   min_cwnd : Int64
   max_cwnd : Int64
 }
-pub fn LedbatController::new(initial_cwnd? : Int64, min_cwnd? : Int64, max_cwnd? : Int64, target_us? : Int64) -> Self
-pub fn LedbatController::on_ack(Self, Int64, Int64) -> Int64
+pub fn LedbatController::new(initial_cwnd? : Int64, min_cwnd? : Int64, max_cwnd? : Int64, target_us? : Int64, history_window_us? : Int64) -> Self
+pub fn LedbatController::on_ack(Self, Int64, Int64, now_us? : Int64) -> Int64
 pub fn LedbatController::on_timeout(Self) -> Int64
+pub fn LedbatController::queuing_delay_us(Self, Int64) -> Int64
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Packet {
@@ -67,11 +70,21 @@ pub struct UtpConn {
   send_id : Int32
   mut seq_nr : Int32
   mut ack_nr : Int32
+  mut last_ack_seen : Int32
+  mut dup_ack_count : Int32
+  mut fast_retransmit_needed : Bool
+  ooo_buf : Map[Int32, Bytes]
+  delivered : Array[Bytes]
+  outbox : Array[Packet]
   ledbat : LedbatController
 }
+pub fn UtpConn::build_sack(Self) -> Bytes?
+pub fn UtpConn::drain_outbox(Self) -> Array[Packet]
 pub fn UtpConn::make_syn(Self, UInt32) -> Packet
 pub fn UtpConn::new(Int32, initial_seq? : Int32) -> Self
 pub fn UtpConn::on_packet(Self, Packet, UInt32) -> Packet?
+pub fn UtpConn::take_delivered(Self) -> Array[Bytes]
+pub impl @spec.SwarmTransport for UtpConn
 
 // Type aliases
 

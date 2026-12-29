@@ -1,6 +1,7 @@
 import {
   "moonbitlang/core/debug",
   "moonbitlang/core/encoding/utf8",
+  "moonbitstack/moonbase/base32",
   "moonbitstack/moonbt/bencode",
   "moonbitstack/moonbt/spec",
   "moonbitstack/mooncrypt/hash/sha1",

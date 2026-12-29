@@ -4,17 +4,58 @@ package "moonbitstack/moonbt/wire"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moonbt/spec",
+  "moonbitstack/mooncrypt/cipher/rc4",
   "moonbitstack/moonip",
 }
 
 // Values
+pub fn allowed_fast_set(@moonip.Addr, Bytes, Int32, set_size? : Int32) -> Array[Int32] raise @spec.Refused
+
+pub fn decode_ext_handshake(BytesView) -> ExtHandshake raise @spec.Refused
+
+pub fn decode_fast(BytesView) -> (FastMessage, Int32)? raise @spec.Refused
+
 pub fn decode_frame(BytesView, max_frame? : Int32) -> (Message, Int32)? raise @spec.Refused
+
+pub fn decode_hash_msg(BytesView) -> (HashMsg, Int32)? raise @spec.Refused
+
+pub fn decode_holepunch(BytesView) -> HolepunchMsg raise @spec.Refused
+
+pub fn decode_metadata_msg(BytesView) -> MetadataMsg raise @spec.Refused
 
 pub fn decode_ut_pex(BytesView) -> (Array[@moonip.AddrPort], Array[@moonip.AddrPort]) raise @spec.Refused
 
+pub fn encode_ext_handshake(ExtHandshake) -> Message
+
+pub fn encode_fast(FastMessage) -> Bytes
+
+pub fn encode_hash_msg(HashMsg) -> Bytes
+
+pub fn encode_holepunch(Byte, HolepunchMsg) -> Message
+
 pub fn encode_message(Message) -> Bytes
 
-pub fn encode_ut_pex(Array[@moonip.AddrPort], Array[@moonip.AddrPort]) -> Bytes
+pub fn encode_metadata_msg(Byte, MetadataMsg) -> Message
+
+pub fn encode_ut_pex(Array[@moonip.AddrPort], Array[@moonip.AddrPort], added_flags? : Bytes?) -> Bytes
+
+pub fn mse_derive_keys(BytesView, BytesView) -> (Bytes, Bytes)
+
+pub let mse_generator : Bytes
+
+pub fn mse_pair_streams(BytesView, BytesView, BytesView) -> (MseStream, MseStream) raise @spec.Refused
+
+pub let mse_prime : Bytes
+
+pub fn mse_public_key(BytesView) -> Bytes raise @spec.Refused
+
+pub fn mse_req1_hash(BytesView) -> Bytes
+
+pub fn mse_req2_xor_req3(BytesView, BytesView) -> Bytes
+
+pub fn mse_shared_secret(BytesView, BytesView) -> Bytes raise @spec.Refused
+
+pub let mse_vc : Bytes
 
 pub fn pick_rarest_piece(Bitfield, Array[Bitfield]) -> Int32?
 
@@ -28,6 +69,8 @@ pub struct Bitfield {
   bits : Array[Byte]
   piece_count : Int32
 }
+#alias("_[_]")
+pub fn Bitfield::at(Self, Int32) -> Bool
 pub fn Bitfield::count_ones(Self) -> Int32
 pub fn Bitfield::from_bytes(BytesView, Int32) -> Self raise @spec.Refused
 pub fn Bitfield::has(Self, Int32) -> Bool
@@ -37,6 +80,25 @@ pub fn Bitfield::set(Self, Int32) -> Unit
 pub fn Bitfield::to_bytes(Self) -> Bytes
 
 #derive(Eq, @debug.Debug)
+pub(all) struct ExtHandshake {
+  extensions : Array[(String, Int32)]
+  metadata_size : Int64?
+  client : String?
+  reqq : Int32?
+  your_ip : Bytes?
+}
+pub fn ExtHandshake::ext_id(Self, StringView) -> Byte?
+
+#derive(Eq, @debug.Debug)
+pub(all) enum FastMessage {
+  SuggestPiece(Int32)
+  HaveAll
+  HaveNone
+  RejectRequest(index~ : Int32, begin~ : Int32, length~ : Int32)
+  AllowedFast(Int32)
+}
+
+#derive(Eq, @debug.Debug)
 pub(all) struct Handshake {
   reserved : Bytes
   info_hash : Bytes
@@ -44,9 +106,49 @@ pub(all) struct Handshake {
 }
 pub fn Handshake::decode(BytesView) -> Self raise @spec.Refused
 pub fn Handshake::encode(Self) -> Bytes
-pub fn Handshake::new(Bytes, Bytes, enable_extensions? : Bool, enable_dht? : Bool) -> Self raise @spec.Refused
+pub fn Handshake::new(Bytes, Bytes, enable_extensions? : Bool, enable_dht? : Bool, enable_fast? : Bool) -> Self raise @spec.Refused
 pub fn Handshake::supports_dht(Self) -> Bool
 pub fn Handshake::supports_extensions(Self) -> Bool
+pub fn Handshake::supports_fast(Self) -> Bool
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HashMsg {
+  HashRequest(pieces_root~ : Bytes, base_layer~ : Int32, index~ : Int32, length~ : Int32, proof_layers~ : Int32)
+  Hashes(pieces_root~ : Bytes, base_layer~ : Int32, index~ : Int32, length~ : Int32, proof_layers~ : Int32, hashes~ : Bytes)
+  HashReject(pieces_root~ : Bytes, base_layer~ : Int32, index~ : Int32, length~ : Int32, proof_layers~ : Int32)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HolepunchError {
+  NoSuchPeer
+  NotConnected
+  NoSupport
+  NoSelf
+}
+pub fn HolepunchError::code(Self) -> UInt32
+pub fn HolepunchError::from_code(UInt32) -> Self raise @spec.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) enum HolepunchKind {
+  Rendezvous
+  Connect
+  Error
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct HolepunchMsg {
+  kind : HolepunchKind
+  addr : @moonip.AddrPort
+  err : HolepunchError?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct InFlightReq {
+  index : Int32
+  begin : Int32
+  length : Int32
+  sent_at_ms : Int64
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) enum Message {
@@ -64,6 +166,30 @@ pub(all) enum Message {
   Extended(ext_id~ : Byte, payload~ : Bytes)
 }
 
+pub struct MetadataAssembler {
+  total_size : Int32
+  pieces : Array[Bytes?]
+  mut received : Int32
+}
+pub fn MetadataAssembler::add_piece(Self, Int32, Bytes) -> Bool raise @spec.Refused
+pub fn MetadataAssembler::finish_and_verify(Self, @spec.InfoHash) -> Bytes raise @spec.Refused
+pub fn MetadataAssembler::new(Int32) -> Self raise @spec.Refused
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MetadataMsg {
+  Request(piece~ : Int32)
+  Data(piece~ : Int32, total_size~ : Int32, data~ : Bytes)
+  Reject(piece~ : Int32)
+}
+
+pub struct MseStream {
+  enc : @rc4.Cipher
+  dec : @rc4.Cipher
+}
+pub fn MseStream::decrypt(Self, BytesView) -> Bytes
+pub fn MseStream::encrypt(Self, BytesView) -> Bytes
+pub fn MseStream::new(BytesView, BytesView) -> Self raise @spec.Refused
+
 pub struct PeerSession {
   mut am_choking : Bool
   mut am_interested : Bool
@@ -72,12 +198,19 @@ pub struct PeerSession {
   remote_have : Bitfield
   mut downloaded : Int64
   mut uploaded : Int64
+  mut max_in_flight : Int32
+  in_flight : Array[InFlightReq]
+  mut last_rx_ms : Int64
 }
-pub fn PeerSession::apply(Self, Message) -> Unit
-pub fn PeerSession::new(Int32) -> Self
+pub fn PeerSession::apply(Self, Message, now_ms? : Int64) -> Unit
+pub fn PeerSession::can_request(Self) -> Bool
+pub fn PeerSession::enqueue_request(Self, Int32, Int32, Int32, Int64) -> Bool
+pub fn PeerSession::new(Int32, max_in_flight? : Int32) -> Self
+pub fn PeerSession::reap_timed_out(Self, Int64, Int64) -> Array[InFlightReq]
 pub fn PeerSession::record_upload(Self, Int64) -> Unit
 pub fn PeerSession::set_choking(Self, Bool) -> Unit
 pub fn PeerSession::set_interested(Self, Bool) -> Unit
+pub fn PeerSession::tune_pipeline(Self, Int64, Int64, block_size? : Int64) -> Int32
 
 // Type aliases
 

@@ -12,12 +12,13 @@ pub(all) struct Handshake {
 }
 
 ///|
-/// Create a handshake with the BEP-10 extension protocol bit (`reserved[5] |= 0x10`) enabled.
+/// Create a handshake with BEP-10, BEP-6 Fast, and BEP-5 DHT bits configurable.
 pub fn Handshake::new(
   info_hash : Bytes,
   peer_id : Bytes,
   enable_extensions~ : Bool = true,
   enable_dht~ : Bool = true,
+  enable_fast~ : Bool = true,
 ) -> Handshake raise @spec.Refused {
   if info_hash.length() != 20 || peer_id.length() != 20 {
     raise @spec.Refused::InvalidHash("info_hash and peer_id must be 20 bytes")
@@ -28,6 +29,9 @@ pub fn Handshake::new(
   }
   if enable_dht {
     res[7] = (res[7].to_int() | 0x01).to_byte()
+  }
+  if enable_fast {
+    res[7] = (res[7].to_int() | 0x04).to_byte()
   }
   { reserved: Bytes::from_array(res), info_hash, peer_id, }
 }
@@ -42,6 +46,12 @@ pub fn Handshake::supports_extensions(self : Handshake) -> Bool {
 /// Return true when the peer advertises DHT port messages (BEP-5).
 pub fn Handshake::supports_dht(self : Handshake) -> Bool {
   (self.reserved[7].to_int() & 0x01) != 0
+}
+
+///|
+/// Return true when the peer advertises BEP-6 Fast Extension support.
+pub fn Handshake::supports_fast(self : Handshake) -> Bool {
+  (self.reserved[7].to_int() & 0x04) != 0
 }
 
 ///|
@@ -75,83 +85,6 @@ pub fn Handshake::decode(raw : BytesView) -> Handshake raise @spec.Refused {
     info_hash: raw[28:48].to_owned(),
     peer_id: raw[48:68].to_owned(),
   }
-}
-
-///|
-/// Peer piece availability bitfield (MSB-first per BEP-3).
-#derive(Eq, @debug.Debug)
-pub struct Bitfield {
-  bits : Array[Byte]
-  piece_count : Int32
-}
-
-///|
-/// Allocate an empty bitfield covering `piece_count` pieces.
-pub fn Bitfield::new(piece_count : Int32) -> Bitfield {
-  let nbytes = (piece_count + 7) / 8
-  { bits: Array::make(nbytes.to_int(), b'\x00'), piece_count, }
-}
-
-///|
-/// Construct a bitfield from wire bytes, validating minimum byte length.
-pub fn Bitfield::from_bytes(
-  raw : BytesView,
-  piece_count : Int32,
-) -> Bitfield raise @spec.Refused {
-  let need = (piece_count + 7) / 8
-  if raw.length() < need {
-    raise @spec.Refused::OutOfBounds(offset=0, need~, avail=raw.length())
-  }
-  let bits : Array[Byte] = Array(capacity=need.to_int())
-  for i = 0; i < need; i = i + 1 {
-    bits.push(raw[i])
-  }
-  { bits, piece_count, }
-}
-
-///|
-/// Export bitfield wire bytes.
-pub fn Bitfield::to_bytes(self : Bitfield) -> Bytes {
-  Bytes::from_array(self.bits)
-}
-
-///|
-/// Return true if piece `idx` is set.
-pub fn Bitfield::has(self : Bitfield, idx : Int32) -> Bool {
-  if idx < 0 || idx >= self.piece_count {
-    return false
-  }
-  let byte_i = idx / 8
-  let bit_i = 7 - idx % 8
-  ((self.bits[byte_i].to_int() >> bit_i) & 1) != 0
-}
-
-///|
-/// Mark piece `idx` as available.
-pub fn Bitfield::set(self : Bitfield, idx : Int32) -> Unit {
-  if idx >= 0 && idx < self.piece_count {
-    let byte_i = idx / 8
-    let bit_i = 7 - idx % 8
-    self.bits[byte_i] = (self.bits[byte_i].to_int() | (1 << bit_i)).to_byte()
-  }
-}
-
-///|
-/// Return the total count of available pieces.
-pub fn Bitfield::count_ones(self : Bitfield) -> Int32 {
-  let mut c = 0
-  for i = 0; i < self.piece_count; i = i + 1 {
-    if self.has(i) {
-      c = c + 1
-    }
-  }
-  c
-}
-
-///|
-/// Return true when every piece is set.
-pub fn Bitfield::is_complete(self : Bitfield) -> Bool {
-  self.count_ones() == self.piece_count
 }
 
 ///|
@@ -285,7 +218,7 @@ pub fn encode_message(msg : Message) -> Bytes {
 }
 
 ///|
-/// Decode one length-prefixed peer wire frame from `raw`, returning `Some((msg, consumed))` or `None` if incomplete.
+/// Decode one length-prefixed peer wire frame from `raw`.
 pub fn decode_frame(
   raw : BytesView,
   max_frame~ : Int32 = 2 * 1024 * 1024,
@@ -293,8 +226,9 @@ pub fn decode_frame(
   if raw.length() < 4 {
     return None
   }
-  let len_u = @fixed.read_u32(raw, at=0, order=@fixed.Order::Big).unwrap()
-  let len = len_u.reinterpret_as_int()
+  let len = @fixed.read_u32(raw, at=0, order=@fixed.Order::Big)
+    .unwrap()
+    .reinterpret_as_int()
   if len < 0 || len > max_frame {
     raise @spec.Refused::LimitExceeded(limit=max_frame, got=len)
   }
@@ -394,139 +328,4 @@ pub fn decode_frame(
     _ => raise @spec.Refused::Unsupported("unknown peer wire message id")
   }
   Some((msg, 4 + len))
-}
-
-///|
-/// Encode a BEP-11 `ut_pex` peer exchange payload (IPv4 added/dropped peers).
-pub fn encode_ut_pex(
-  added : Array[@moonip.AddrPort],
-  dropped : Array[@moonip.AddrPort],
-) -> Bytes {
-  let flags = Bytes::make(added.length(), b'\x00')
-  @bencode.encode(
-    @bencode.Value::Dict([
-      (b"added", @bencode.Value::Str(@tracker.encode_compact_v4(added))),
-      (b"added.f", @bencode.Value::Str(flags)),
-      (b"dropped", @bencode.Value::Str(@tracker.encode_compact_v4(dropped))),
-    ]),
-  )
-}
-
-///|
-/// Decode a BEP-11 `ut_pex` peer exchange payload into `(added, dropped)`.
-pub fn decode_ut_pex(
-  raw : BytesView,
-) -> (Array[@moonip.AddrPort], Array[@moonip.AddrPort]) raise @spec.Refused {
-  let root = @bencode.decode(raw, strict=false)
-  let added = match root.get_str_key("added").bind(fn(v) { v.as_bytes() }) {
-    Some(b) => @tracker.decode_compact_v4(b[:])
-    None => []
-  }
-  let dropped = match root.get_str_key("dropped").bind(fn(v) { v.as_bytes() }) {
-    Some(b) => @tracker.decode_compact_v4(b[:])
-    None => []
-  }
-  (added, dropped)
-}
-
-///|
-/// Sans-I/O per-peer session state machine tracking choking, interest, and availability.
-pub struct PeerSession {
-  mut am_choking : Bool
-  mut am_interested : Bool
-  mut peer_choking : Bool
-  mut peer_interested : Bool
-  remote_have : Bitfield
-  mut downloaded : Int64
-  mut uploaded : Int64
-}
-
-///|
-/// Create a new peer session initialized to BitTorrent defaults (both sides choked, uninterested).
-pub fn PeerSession::new(piece_count : Int32) -> PeerSession {
-  {
-    am_choking: true,
-    am_interested: false,
-    peer_choking: true,
-    peer_interested: false,
-    remote_have: Bitfield::new(piece_count),
-    downloaded: 0L,
-    uploaded: 0L,
-  }
-}
-
-///|
-/// Process an incoming peer wire message and update session state.
-
-///|
-/// Update local choking flag.
-pub fn PeerSession::set_choking(self : PeerSession, v : Bool) -> Unit {
-  self.am_choking = v
-}
-
-///|
-/// Update local interest flag.
-pub fn PeerSession::set_interested(self : PeerSession, v : Bool) -> Unit {
-  self.am_interested = v
-}
-
-///|
-/// Account outbound payload bytes.
-pub fn PeerSession::record_upload(self : PeerSession, n : Int64) -> Unit {
-  self.uploaded = self.uploaded + n
-}
-
-///|
-/// Process an incoming peer wire message and update session state.
-pub fn PeerSession::apply(self : PeerSession, msg : Message) -> Unit {
-  match msg {
-    Choke => self.peer_choking = true
-    Unchoke => self.peer_choking = false
-    Interested => self.peer_interested = true
-    NotInterested => self.peer_interested = false
-    Have(idx) => self.remote_have.set(idx)
-    Bitfield(raw) => {
-      let n = self.remote_have.piece_count
-      for i = 0; i < n; i = i + 1 {
-        let bi = i / 8
-        let bit = 7 - i % 8
-        if bi < raw.length() && ((raw[bi].to_int() >> bit) & 1) != 0 {
-          self.remote_have.set(i)
-        }
-      }
-    }
-    Piece(index=_, begin=_, block~) =>
-      self.downloaded = self.downloaded + block.length().to_int64()
-    _ => ()
-  }
-}
-
-///|
-/// Select the rarest missing piece available in `peer_bitfields`, or `None` if complete/unavailable.
-pub fn pick_rarest_piece(
-  local_have : Bitfield,
-  peer_bitfields : Array[Bitfield],
-) -> Int32? {
-  let mut best_idx = -1
-  let mut best_freq = 2147483647
-  for i = 0; i < local_have.piece_count; i = i + 1 {
-    if local_have.has(i) {
-      continue
-    }
-    let mut freq = 0
-    for j = 0; j < peer_bitfields.length(); j = j + 1 {
-      if peer_bitfields[j].has(i) {
-        freq = freq + 1
-      }
-    }
-    if freq > 0 && freq < best_freq {
-      best_freq = freq
-      best_idx = i
-    }
-  }
-  if best_idx >= 0 {
-    Some(best_idx)
-  } else {
-    None
-  }
 }

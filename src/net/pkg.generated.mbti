@@ -1,0 +1,29 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonbt/net"
+
+import {
+  "moonbitstack/moonbt/spec",
+  "moonbitstack/moonbt/swarm",
+  "moonbitstack/moonsync",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct SwarmRunner {
+  engine : @swarm.TorrentEngine
+  transports : Array[&@spec.SwarmTransport]
+  mut closed : Bool
+}
+pub fn SwarmRunner::attach(Self, &@spec.SwarmTransport) -> Unit
+pub fn SwarmRunner::broadcast(Self, Bytes) -> Unit raise @spec.Refused
+pub fn SwarmRunner::is_closed(Self) -> Bool
+pub fn SwarmRunner::is_complete(Self) -> Bool
+pub fn SwarmRunner::new(@swarm.TorrentEngine) -> Self
+pub impl @moonsync.AsyncClosable for SwarmRunner
+
+// Type aliases
+
+// Traits

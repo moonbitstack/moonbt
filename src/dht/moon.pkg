@@ -1,7 +1,12 @@
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/math",
   "moonbitstack/moonbt/bencode",
   "moonbitstack/moonbt/spec",
+  "moonbitstack/mooncrypt/hash/sha1",
+  "moonbitstack/mooncrypt/mac/hmac",
+  "moonbitstack/mooncrypt/sign/ed25519",
   "moonbitstack/mooncrypt/sum/crc32",
   "moonbitstack/moonip",
   "moonbitstack/moonvar/fixed",

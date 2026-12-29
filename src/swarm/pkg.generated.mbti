@@ -1,0 +1,139 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moonbt/swarm"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonbt/dht",
+  "moonbitstack/moonbt/meta",
+  "moonbitstack/moonbt/spec",
+  "moonbitstack/moonbt/tracker",
+  "moonbitstack/moonbt/wire",
+  "moonbitstack/moonip",
+}
+
+// Values
+pub fn build_range_requests(String, Int32, Int64, Int64, Array[@meta.FileEntry]) -> Array[WebRangeReq]
+
+pub fn canonical_peer_priority(@moonip.AddrPort, @moonip.AddrPort) -> UInt32
+
+pub fn encode_range_get(String, String, WebRangeReq) -> Bytes
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BlockReq {
+  index : Int32
+  begin : Int32
+  length : Int32
+}
+
+pub struct ChokeScheduler {
+  regular_slots : Int32
+  optimistic_slots : Int32
+  mut last_unchoke_ms : Int64
+  mut last_optimistic_ms : Int64
+  mut optimistic_peer : Int32?
+  snub_timeout_ms : Int64
+}
+pub fn ChokeScheduler::is_snubbed(Self, Int64, Int64) -> Bool
+pub fn ChokeScheduler::new(regular_slots? : Int32, optimistic_slots? : Int32, snub_timeout_ms? : Int64) -> Self
+pub fn ChokeScheduler::select_unchoked(Self, Array[PeerStats], Int64, is_seeding? : Bool) -> Array[Int32]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct PeerStats {
+  peer_id : Int32
+  interested : Bool
+  down_bps : Int64
+  up_bps : Int64
+  last_block_ms : Int64
+  is_snubbed : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum PickMode {
+  Rarest
+  Sequential
+  Endgame
+}
+
+pub struct PiecePicker {
+  piece_count : Int32
+  piece_length : Int32
+  total_length : Int64
+  block_size : Int32
+  mut mode : PickMode
+  have : @wire.Bitfield
+  requested : Map[String, Array[Int32]]
+  received : Map[String, Bool]
+  mut stream_cursor : Int32
+  head_priority : Int32
+  tail_priority : Int32
+}
+pub fn PiecePicker::block_count(Self, Int32) -> Int32
+pub fn PiecePicker::is_complete(Self) -> Bool
+pub fn PiecePicker::mark_block_received(Self, Int32, Int32, Int32) -> Array[Int32]
+pub fn PiecePicker::mark_have(Self, Int32) -> Unit
+pub fn PiecePicker::new(Int32, Int32, Int64, block_size? : Int32, mode? : PickMode) -> Self
+pub fn PiecePicker::next_block(Self, Int32, @wire.Bitfield, Array[@wire.Bitfield]) -> BlockReq?
+pub fn PiecePicker::pick_piece(Self, @wire.Bitfield, Array[@wire.Bitfield], custom? : &PieceStrategy) -> Int32?
+pub fn PiecePicker::piece_len(Self, Int32) -> Int32
+pub fn PiecePicker::seek(Self, Int32) -> Unit
+pub fn PiecePicker::set_mode(Self, PickMode) -> Unit
+
+pub struct TokenBucket {
+  rate_bps : Int64
+  capacity : Int64
+  mut tokens : Int64
+  mut last_ms : Int64
+}
+pub fn TokenBucket::allow(Self, Int64, Int64) -> Bool
+pub fn TokenBucket::new(Int64, burst? : Int64, now_ms? : Int64) -> Self
+
+pub struct TorrentEngine {
+  config : @spec.BtConfig
+  meta : @meta.TorrentMeta
+  picker : PiecePicker
+  choker : ChokeScheduler
+  trackers : @tracker.TrackerTier
+  routing : @dht.RoutingTable
+  webseeds : WebSeedPool
+  down_limit : TokenBucket
+  up_limit : TokenBucket
+  store : &@spec.PieceStore
+  listeners : Array[&@spec.PeerListener]
+}
+pub fn TorrentEngine::add_listener(Self, &@spec.PeerListener) -> Unit
+pub fn TorrentEngine::commit_piece(Self, Int32, Bytes) -> Bool raise @spec.Refused
+pub fn TorrentEngine::is_complete(Self) -> Bool
+pub fn TorrentEngine::new(@meta.TorrentMeta, @dht.NodeId, &@spec.PieceStore, config? : @spec.BtConfig, web_seeds? : Array[String]) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct WebRangeReq {
+  url : String
+  start : Int64
+  end_inclusive : Int64
+}
+
+pub struct WebSeed {
+  base_url : String
+  bad_pieces : Map[Int32, Bool]
+  mut failures : Int32
+  mut disabled : Bool
+}
+pub fn WebSeed::blacklist_piece(Self, Int32) -> Unit
+pub fn WebSeed::can_serve(Self, Int32) -> Bool
+pub fn WebSeed::new(String) -> Self
+
+pub struct WebSeedPool {
+  seeds : Array[WebSeed]
+}
+pub fn WebSeedPool::new(Array[String]) -> Self
+pub fn WebSeedPool::pick_for_piece(Self, Int32) -> WebSeed?
+
+// Type aliases
+
+// Traits
+pub(open) trait PieceStrategy {
+  fn pick_piece(Self, @wire.Bitfield, Array[@wire.Bitfield]) -> Int32?
+}

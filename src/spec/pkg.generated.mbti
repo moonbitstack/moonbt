@@ -4,10 +4,14 @@ package "moonbitstack/moonbt/spec"
 import {
   "moonbitlang/core/debug",
   "moonbitstack/moonip",
+  "moonbitstack/moonknob",
   "moonbitstack/moonnet/vfs",
+  "moonbitstack/moonward",
 }
 
 // Values
+pub let bt_config : BtConfig
+
 pub fn build_tracker_net_request(String, String) -> @moonbitstack/moonnet/spec.Request
 
 pub fn bytes_to_hex(BytesView) -> String
@@ -35,8 +39,30 @@ pub(all) suberror Refused {
   InvalidUrl(String)
 }
 pub impl Show for Refused
+pub impl @moonward.ErrorClassified for Refused
 
 // Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct BtConfig {
+  max_peers : Int32
+  max_in_flight : Int32
+  block_size : Int32
+  ledbat_target_us : Int64
+  max_down_bps : Int64
+  max_up_bps : Int64
+  unchoke_slots : Int32
+  limits : Limits
+}
+#callsite(autofill(loc))
+pub fn BtConfig::resolve(base? : Self, max_peers? : Int32, max_in_flight? : Int32, block_size? : Int32, ledbat_target_us? : Int64, max_down_bps? : Int64, max_up_bps? : Int64, unchoke_slots? : Int32, limits? : Limits, wins? : @moonknob.Wins, loc~ : SourceLoc) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct FileSpan {
+  path : String
+  offset : Int64
+  length : Int64
+}
+
 #derive(Eq, @debug.Debug)
 pub(all) enum InfoHash {
   V1(Bytes)
@@ -56,6 +82,8 @@ pub(all) struct Limits {
   max_pieces : Int32
   max_packet : Int32
 }
+#callsite(autofill(loc))
+pub fn Limits::resolve(base? : Self, max_depth? : Int32, max_bytes? : Int32, max_items? : Int32, max_pieces? : Int32, max_packet? : Int32, wins? : @moonknob.Wins, loc~ : SourceLoc) -> Self
 
 pub struct MemPieceStore {
   pieces : Array[Bytes?]
@@ -67,8 +95,15 @@ pub struct VfsPieceStore {
   fs : &@vfs.Fs
   dir : String
   count : Int32
+  piece_length : Int64
+  total_length : Int64
+  spans : Array[FileSpan]
+  present : Array[Bool]
 }
+pub fn VfsPieceStore::multi(&@vfs.Fs, String, Int64, Array[(String, Int64)]) -> Self raise Refused
 pub fn VfsPieceStore::new(&@vfs.Fs, String, Int32) -> Self raise Refused
+pub fn VfsPieceStore::read_block(Self, Int32, Int32, Int32) -> Bytes?
+pub fn VfsPieceStore::write_block(Self, Int32, Int32, BytesView) -> Unit raise Refused
 pub impl PieceStore for VfsPieceStore
 
 // Type aliases

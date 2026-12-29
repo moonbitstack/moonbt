@@ -1,8 +1,13 @@
 import {
+  "moonbitlang/core/buffer",
   "moonbitlang/core/debug",
+  "moonbitlang/core/encoding/utf8",
   "moonbitstack/moonbt/bencode",
   "moonbitstack/moonbt/spec",
   "moonbitstack/moonbt/tracker",
+  "moonbitstack/mooncrypt/cipher/rc4",
+  "moonbitstack/mooncrypt/hash/sha1",
+  "moonbitstack/mooncrypt/kex/dh",
   "moonbitstack/moonip",
   "moonbitstack/moonvar/fixed",
 }

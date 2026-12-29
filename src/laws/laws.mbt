@@ -52,3 +52,67 @@ pub fn law_frame_len_non_negative(
 } {
   total >= 4 && payload_len == total - 4
 }
+
+///|
+/// BEP-52 Merkle tree invariant: a padded leaf count is at least the raw leaf count
+/// and stays strictly bounded below twice the raw leaf count.
+pub fn law_merkle_padded_bounds(
+  raw_leaves : Int32,
+  padded_leaves : Int32,
+) -> Bool where {
+  proof_require: raw_leaves >= 1 &&
+  padded_leaves >= raw_leaves &&
+  padded_leaves <= raw_leaves * 2,
+  proof_ensure: res => res == true,
+} {
+  padded_leaves >= 1 && padded_leaves >= raw_leaves
+}
+
+///|
+/// BEP-6 Fast Extension invariant: `AllowedFast` set size never exceeds `piece_count`.
+pub fn law_allowed_fast_size(
+  requested : Int32,
+  piece_count : Int32,
+  actual : Int32,
+) -> Bool where {
+  proof_require: requested >= 0 &&
+  piece_count >= 0 &&
+  actual >= 0 &&
+  actual <= requested &&
+  actual <= piece_count,
+  proof_ensure: res => res == true,
+} {
+  actual <= piece_count && actual <= requested
+}
+
+///|
+/// Sub-block request safety invariant: `offset + length <= piece_length`.
+pub fn law_block_within_piece(
+  offset : Int32,
+  length : Int32,
+  piece_length : Int32,
+) -> Bool where {
+  proof_require: offset >= 0 &&
+  length >= 0 &&
+  piece_length >= 0 &&
+  offset <= piece_length &&
+  length <= piece_length - offset,
+  proof_ensure: res => res == true,
+} {
+  offset + length <= piece_length
+}
+
+///|
+/// Tit-for-Tat choking invariant: total unchoke slots equal regular + optimistic and stay non-negative.
+pub fn law_unchoke_slots_non_negative(
+  regular : Int32,
+  optimistic : Int32,
+  total : Int32,
+) -> Bool where {
+  proof_require: regular >= 0 &&
+  optimistic >= 0 &&
+  total == regular + optimistic,
+  proof_ensure: res => res == true,
+} {
+  total >= regular && total >= optimistic && total >= 0
+}

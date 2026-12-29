@@ -20,24 +20,15 @@ pub impl Show for Refused with fn output(self, logger) {
 }
 
 ///|
-/// Bounded resource limits enforced while decoding untrusted wire data.
-#derive(Eq, @debug.Debug)
-pub(all) struct Limits {
-  max_depth : Int32
-  max_bytes : Int32
-  max_items : Int32
-  max_pieces : Int32
-  max_packet : Int32
-}
-
-///|
-/// Conservative default protocol decoding limits.
-pub let limits : Limits = {
-  max_depth: 64,
-  max_bytes: 16 * 1024 * 1024,
-  max_items: 100_000,
-  max_pieces: 1_000_000,
-  max_packet: 65536,
+pub impl @moonward.ErrorClassified for Refused with fn error_class(self) {
+  match self {
+    Malformed(..) | InvalidKeyOrder(..) | InvalidHash(_) | InvalidUrl(_) =>
+      @moonward.ErrorClass::Refused
+    Unsupported(_) | CheckFailed(_) => @moonward.ErrorClass::Refused
+    Overflow(_) | LimitExceeded(..) | OutOfBounds(..) =>
+      @moonward.ErrorClass::Exceeded
+    BadState(_) => @moonward.ErrorClass::Broken
+  }
 }
 
 ///|
@@ -88,50 +79,17 @@ pub fn InfoHash::hex(self : InfoHash) -> String {
 }
 
 ///|
-/// Encode a byte view as lowercase hexadecimal.
+/// Encode a byte view as lowercase hexadecimal via `@moonbase/base16`.
 pub fn bytes_to_hex(data : BytesView) -> String {
-  let buf = StringBuilder()
-  let hex = b"0123456789abcdef"
-  for i = 0; i < data.length(); i = i + 1 {
-    let b = data[i].to_int()
-    buf.write_char(hex[(b >> 4) & 0x0f].to_int().unsafe_to_char())
-    buf.write_char(hex[b & 0x0f].to_int().unsafe_to_char())
-  }
-  buf.to_string()
+  @base16.encode(data, kind=@base16.Kind::Lower)
 }
 
 ///|
-fn hex_nibble(ch : Int32) -> Int32? {
-  if ch >= '0'.to_int() && ch <= '9'.to_int() {
-    Some(ch - '0'.to_int())
-  } else if ch >= 'a'.to_int() && ch <= 'f'.to_int() {
-    Some(ch - 'a'.to_int() + 10)
-  } else if ch >= 'A'.to_int() && ch <= 'F'.to_int() {
-    Some(ch - 'A'.to_int() + 10)
-  } else {
-    None
-  }
-}
-
-///|
-/// Decode a hexadecimal string into raw bytes.
+/// Decode a hexadecimal string into raw bytes via `@moonbase/base16`.
 pub fn hex_to_bytes(s : StringView) -> Bytes raise Refused {
-  if s.length() % 2 != 0 {
-    raise Refused::InvalidHash("hex string must have even length")
+  @base16.decode(s) catch {
+    e => raise Refused::InvalidHash(@debug.to_string(e))
   }
-  let out : Array[Byte] = Array(capacity=s.length() / 2)
-  for i = 0; i < s.length(); i = i + 2 {
-    let hi = match hex_nibble(s[i].to_int()) {
-      Some(v) => v
-      None => raise Refused::InvalidHash("invalid hex character")
-    }
-    let lo = match hex_nibble(s[i + 1].to_int()) {
-      Some(v) => v
-      None => raise Refused::InvalidHash("invalid hex character")
-    }
-    out.push(((hi << 4) | lo).to_byte())
-  }
-  Bytes::from_array(out)
 }
 
 ///|

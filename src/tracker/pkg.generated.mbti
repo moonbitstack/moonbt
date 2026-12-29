@@ -10,25 +10,41 @@ import {
 // Values
 pub fn build_http_announce_query(AnnounceReq) -> String raise @spec.Refused
 
+pub fn build_http_scrape_url(StringView, Array[Bytes]) -> String? raise @spec.Refused
+
 pub fn decode_compact_v4(BytesView) -> Array[@moonip.AddrPort] raise @spec.Refused
 
 pub fn decode_compact_v6(BytesView) -> Array[@moonip.AddrPort] raise @spec.Refused
 
 pub fn decode_http_announce_wire(BytesView) -> AnnounceResp raise @spec.Refused
 
+pub fn decode_lsd_announce(BytesView) -> LsdAnnounce raise @spec.Refused
+
 pub fn decode_udp_announce_resp(BytesView) -> (UInt32, AnnounceResp) raise @spec.Refused
 
 pub fn decode_udp_connect_resp(BytesView) -> (UInt32, UInt64) raise @spec.Refused
+
+pub fn decode_udp_scrape_resp(BytesView) -> (UInt32, Array[ScrapeEntry]) raise @spec.Refused
 
 pub fn encode_compact_v4(Array[@moonip.AddrPort]) -> Bytes
 
 pub fn encode_http_announce_request(String, String, AnnounceReq, user_agent? : String) -> Bytes raise @spec.Refused
 
+pub fn encode_lsd_announce(LsdAnnounce) -> Bytes raise @spec.Refused
+
 pub fn encode_udp_announce_req(UInt64, UInt32, AnnounceReq) -> Bytes raise @spec.Refused
 
 pub fn encode_udp_connect_req(UInt32) -> Bytes
 
+pub fn encode_udp_scrape_req(UInt64, UInt32, Array[Bytes]) -> Bytes raise @spec.Refused
+
+pub let lsd_multicast_v4 : String
+
+pub let lsd_multicast_v6 : String
+
 pub fn parse_http_announce_response(BytesView) -> AnnounceResp raise @spec.Refused
+
+pub fn parse_http_scrape_response(BytesView) -> Array[(Bytes, ScrapeEntry)] raise @spec.Refused
 
 pub let udp_protocol_id : UInt64
 
@@ -67,6 +83,39 @@ pub(all) enum Event {
 }
 pub fn Event::http_name(Self) -> String?
 pub fn Event::udp_code(Self) -> UInt32
+
+#derive(Eq, @debug.Debug)
+pub(all) struct LsdAnnounce {
+  host : String
+  port : Int32
+  info_hashes : Array[Bytes]
+  cookie : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ScrapeEntry {
+  complete : Int32
+  downloaded : Int32
+  incomplete : Int32
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TierEntry {
+  url : String
+  mut fails : Int32
+  mut next_at_ms : Int64
+}
+
+pub struct TrackerTier {
+  tiers : Array[Array[TierEntry]]
+  base_backoff_ms : Int64
+  max_backoff_ms : Int64
+}
+pub fn TrackerTier::len(Self) -> Int32
+pub fn TrackerTier::mark_fail(Self, StringView, Int64) -> Int64
+pub fn TrackerTier::mark_ok(Self, StringView, Int64) -> Unit
+pub fn TrackerTier::new(Array[Array[String]], base_backoff_ms? : Int64, max_backoff_ms? : Int64) -> Self
+pub fn TrackerTier::next_eligible(Self, Int64) -> String?
 
 // Type aliases
 

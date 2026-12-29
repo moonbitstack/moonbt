@@ -35,8 +35,11 @@ pub fn Value::as_dict(Self) -> Array[(Bytes, Self)]?
 pub fn Value::as_int(Self) -> Int64?
 pub fn Value::as_list(Self) -> Array[Self]?
 pub fn Value::as_string(Self) -> String?
+#alias("_[_]")
+pub fn Value::at(Self, StringView) -> Self?
 pub fn Value::get(Self, BytesView) -> Self?
 pub fn Value::get_str_key(Self, StringView) -> Self?
+pub fn Value::iter(Self) -> Iter[(Bytes, Self)]
 
 // Type aliases
 

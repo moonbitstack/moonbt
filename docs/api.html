@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>moonbt — API Catalogue</title>
-  <meta name="description" content="Generated API reference for moonbt 0.1.2: 9 packages and 152 exported entries, read straight from each package interface file.">
+  <meta name="description" content="Generated API reference for moonbt 0.2.0: 11 packages and 354 exported entries, read straight from each package interface file.">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
   <link rel="stylesheet" href="assets/site.css">
@@ -42,7 +42,7 @@
       <span class="k">Catalogue · No. 003</span>
       <h1>API <em>catalogue.</em></h1>
     </div>
-    <p class="zone-note"><b>9 packages · 152 entries</b> — Complete API catalogue across all 9 packages.</p>
+    <p class="zone-note"><b>11 packages · 354 entries</b> — Complete API catalogue across all 11 packages.</p>
   </section>
 
   <div class="wrap api-layout">
@@ -54,62 +54,112 @@
         <a href="#pkg-dht">dht</a>
         <a href="#pkg-laws">laws</a>
         <a href="#pkg-meta">meta</a>
+        <a href="#pkg-net">net</a>
         <a href="#pkg-spec">spec</a>
+        <a href="#pkg-swarm">swarm</a>
         <a href="#pkg-tracker">tracker</a>
         <a href="#pkg-utp">utp</a>
         <a href="#pkg-wire">wire</a>
-        <div class="idx-foot">moonbt 0.1.2 · Apache-2.0<br>Every signature below is public API on all four targets.</div>
+        <div class="idx-foot">moonbt 0.2.0 · Apache-2.0<br>Every signature below is public API on all four targets.</div>
       </div>
     </aside>
     <div class="api-content">
         <section class="api-pkg" id="pkg-.">
           <h2>moonbitstack/moonbt</h2>
-          <p class="muted">41 exported entries</p>
+          <p class="muted">89 exported entries</p>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn allowed_fast_set(@moonip.Addr, Bytes, Int32, set_size? : Int32) -&gt; Array[Int32] raise @moonbitstack/moonbt/spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn audit_path_v2(Array[Bytes], Int32) -&gt; Array[Bytes] raise @moonbitstack/moonbt/spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub let bt_config : @moonbitstack/moonbt/spec.BtConfig</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn build_torrent_hybrid(String, BytesView, piece_length? : Int32, announce? : String, is_private? : Bool) -&gt; Bytes raise @moonbitstack/moonbt/spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn build_torrent_v1(String, BytesView, Int32, announce? : String, is_private? : Bool) -&gt; Bytes raise @moonbitstack/moonbt/spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn build_torrent_v2(String, BytesView, piece_length? : Int32, announce? : String, is_private? : Bool) -&gt; Bytes raise @moonbitstack/moonbt/spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn build_tracker_net_request(String, String) -&gt; @moonbitstack/moonnet/spec.Request</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn bytes_to_hex(BytesView) -&gt; String</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn canonical_peer_priority(@moonip.AddrPort, @moonip.AddrPort) -&gt; UInt32</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_http_announce_wire(BytesView) -&gt; @tracker.AnnounceResp raise @moonbitstack/moonbt/spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_lsd_announce(BytesView) -&gt; @tracker.LsdAnnounce raise @moonbitstack/moonbt/spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_udp_scrape_resp(BytesView) -&gt; (UInt32, Array[@tracker.ScrapeEntry]) raise @moonbitstack/moonbt/spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_http_announce_request(String, String, @tracker.AnnounceReq, user_agent? : String) -&gt; Bytes raise @moonbitstack/moonbt/spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_lsd_announce(@tracker.LsdAnnounce) -&gt; Bytes raise @moonbitstack/moonbt/spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_udp_scrape_req(UInt64, UInt32, Array[Bytes]) -&gt; Bytes raise @moonbitstack/moonbt/spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn hex_to_bytes(StringView) -&gt; Bytes raise @moonbitstack/moonbt/spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn is_peer_ip_literal(StringView) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn leaf_hashes_v2(BytesView, block_size? : Int32) -&gt; Array[Bytes]</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub let limits : @moonbitstack/moonbt/spec.Limits</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn merkle_root_v2(Array[Bytes]) -&gt; Bytes raise @moonbitstack/moonbt/spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn mse_pair_streams(BytesView, BytesView, BytesView) -&gt; (@wire.MseStream, @wire.MseStream) raise @moonbitstack/moonbt/spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn parse_magnet(StringView) -&gt; @meta.MagnetUri raise @moonbitstack/moonbt/spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn parse_peer_host(StringView) -&gt; @moonip.Addr?</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn parse_torrent(BytesView) -&gt; @meta.TorrentMeta raise @moonbitstack/moonbt/spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn sign_mutable_item(BytesView, @bencode.Value, Int64, salt? : Bytes) -&gt; @dht.MutableItem raise @moonbitstack/moonbt/spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn verify_leaf_v2(Bytes, Bytes, Int32, Array[Bytes]) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn verify_mutable_item(@dht.MutableItem) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn verify_piece_v2(Bytes, BytesView, block_size? : Int32) -&gt; Bool</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @tracker {type AnnounceReq}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @tracker {type AnnounceResp}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @bencode {type Value as BencodeValue}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type Bitfield}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @swarm {type BlockReq}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @dht {type BloomFilter}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @moonbitstack/moonbt/spec {type BtConfig}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @swarm {type ChokeScheduler}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @dht {type CompactNode}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @utp {type ConnState}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @dht {type DhtLookup}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @dht {type DhtStore}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @tracker {type Event}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type ExtHandshake}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type FastMessage}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @meta {type FileEntry}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @moonbitstack/moonbt/spec {type FileSpan}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type Handshake}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type HashMsg}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type HolepunchError}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type HolepunchKind}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type HolepunchMsg}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @moonbitstack/moonbt/spec {type InfoHash}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @dht {type KrpcMessage}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @utp {type LedbatController}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @moonbitstack/moonbt/spec {type Limits}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @tracker {type LsdAnnounce}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @meta {type MagnetUri}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @moonbitstack/moonbt/spec {type MemPieceStore}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type Message}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type MetadataAssembler}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type MetadataMsg}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type MseStream}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @dht {type MutableItem}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @dht {type NodeId}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @utp {type Packet}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @utp {type PacketType}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @wire {type PeerSession}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @swarm {type PeerStats}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @swarm {type PickMode}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @swarm {type PiecePicker}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @moonbitstack/moonbt/spec {type Refused}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @dht {type RoutingTable}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @tracker {type ScrapeEntry}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @meta {type SelectRange}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @net {type SwarmRunner}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @swarm {type TokenBucket}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @dht {type TokenKey}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @swarm {type TorrentEngine}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @meta {type TorrentMeta}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @tracker {type TrackerTier}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @utp {type UtpConn}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @moonbitstack/moonbt/spec {type VfsPieceStore}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @swarm {type WebRangeReq}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @swarm {type WebSeed}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @swarm {type WebSeedPool}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @moonbitstack/moonbt/spec {trait DhtTransport}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @moonbitstack/moonbt/spec {trait PeerListener}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @moonbitstack/moonbt/spec {trait PieceStore}</code></div>
+          <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @swarm {trait PieceStrategy}</code></div>
           <div class="api-row"><span class="api-kind">Type aliases</span><code>pub using @moonbitstack/moonbt/spec {trait SwarmTransport}</code></div>
         </section>
         <section class="api-pkg" id="pkg-bencode">
           <h2>moonbitstack/moonbt/bencode</h2>
-          <p class="muted">13 exported entries</p>
+          <p class="muted">15 exported entries</p>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn compare_bytes(BytesView, BytesView) -&gt; Int32</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode(BytesView, limits? : @spec.Limits, strict? : Bool) -&gt; Value raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_prefix(BytesView, limits? : @spec.Limits, strict? : Bool) -&gt; (Value, Int32) raise @spec.Refused</code></div>
@@ -121,21 +171,52 @@
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Value::as_int(Self) -&gt; Int64?</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Value::as_list(Self) -&gt; Array[Self]?</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Value::as_string(Self) -&gt; String?</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Value::at(Self, StringView) -&gt; Self?</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Value::get(Self, BytesView) -&gt; Self?</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Value::get_str_key(Self, StringView) -&gt; Self?</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Value::iter(Self) -&gt; Iter[(Bytes, Self)]</code></div>
         </section>
         <section class="api-pkg" id="pkg-dht">
           <h2>moonbitstack/moonbt/dht</h2>
-          <p class="muted">19 exported entries</p>
+          <p class="muted">52 exported entries</p>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn bep44_signable_bytes(@bencode.Value, Int64, salt? : BytesView) -&gt; Bytes</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_compact_nodes_v4(BytesView) -&gt; Array[CompactNode] raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_compact_nodes_v6(BytesView) -&gt; Array[CompactNode] raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_krpc(BytesView) -&gt; KrpcMessage raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_compact_nodes_v4(Array[CompactNode]) -&gt; Bytes</code></div>
-          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_krpc_find_node(Bytes, NodeId, NodeId) -&gt; Bytes</code></div>
-          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_krpc_get_peers(Bytes, NodeId, Bytes) -&gt; Bytes</code></div>
-          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_krpc_nodes_resp(Bytes, NodeId, Array[CompactNode]) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_compact_nodes_v6(Array[CompactNode]) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_krpc_announce_peer(Bytes, NodeId, Bytes, Int32, Bytes, implied_port? : Bool) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_krpc_find_node(Bytes, NodeId, NodeId, want? : Array[String]) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_krpc_get(Bytes, NodeId, Bytes, seq? : Int64) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_krpc_get_peers(Bytes, NodeId, Bytes, scrape? : Bool) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_krpc_nodes_resp(Bytes, NodeId, Array[CompactNode], nodes6? : Array[CompactNode]) -&gt; Bytes</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_krpc_ping(Bytes, NodeId) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_krpc_sample_infohashes(Bytes, NodeId, NodeId) -&gt; Bytes</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn generate_node_id(@moonip.Addr, Byte, tail? : BytesView) -&gt; NodeId</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn immutable_target(@bencode.Value) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn mutable_target(BytesView, salt? : BytesView) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn sign_mutable_item(BytesView, @bencode.Value, Int64, salt? : Bytes) -&gt; MutableItem raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn verify_mutable_item(MutableItem) -&gt; Bool</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn verify_node_id(NodeId, @moonip.Addr) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct BloomFilter {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn BloomFilter::estimate(Self) -&gt; Double</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn BloomFilter::from_bytes(BytesView) -&gt; Self raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn BloomFilter::insert_ip(Self, @moonip.Addr) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn BloomFilter::new() -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn BloomFilter::to_bytes(Self) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct DhtLookup {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn DhtLookup::add_nodes(Self, Array[CompactNode]) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn DhtLookup::closest(Self) -&gt; Array[CompactNode]</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn DhtLookup::new(NodeId, Array[CompactNode], alpha? : Int32, k? : Int32) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn DhtLookup::next_batch(Self) -&gt; Array[CompactNode]</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct DhtStore {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn DhtStore::get_immutable(Self, BytesView) -&gt; @bencode.Value?</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn DhtStore::get_mutable(Self, BytesView) -&gt; MutableItem?</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn DhtStore::new() -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn DhtStore::put_immutable(Self, @bencode.Value) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn DhtStore::put_mutable(Self, MutableItem, cas? : Int64) -&gt; Bytes raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn DhtStore::record_infohash(Self, Bytes) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn DhtStore::sample_infohashes(Self, NodeId, max_samples? : Int32) -&gt; Array[Bytes]</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct NodeId {</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn NodeId::bucket_index(Self, Self) -&gt; Int32</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn NodeId::from_bytes(Bytes) -&gt; Self raise @spec.Refused</code></div>
@@ -146,29 +227,61 @@
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn RoutingTable::len(Self) -&gt; Int32</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn RoutingTable::new(NodeId, k? : Int32) -&gt; Self</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn RoutingTable::upsert(Self, CompactNode) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct TokenKey {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TokenKey::generate(Self, @moonip.Addr, Int64) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TokenKey::new(Bytes) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TokenKey::verify(Self, @moonip.Addr, BytesView, Int64) -&gt; Bool</code></div>
         </section>
         <section class="api-pkg" id="pkg-laws">
           <h2>moonbitstack/moonbt/laws</h2>
-          <p class="muted">4 exported entries</p>
+          <p class="muted">8 exported entries</p>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn law_allowed_fast_size(Int32, Int32, Int32) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn law_block_within_piece(Int32, Int32, Int32) -&gt; Bool</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn law_bucket_index_bounds(Int32) -&gt; Bool</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn law_frame_len_non_negative(Int32, Int32) -&gt; Bool</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn law_ledbat_cwnd_bounds(Int64, Int64, Int64) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn law_merkle_padded_bounds(Int32, Int32) -&gt; Bool</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn law_piece_digest_bounds(Int32, Int32, Int32) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn law_unchoke_slots_non_negative(Int32, Int32, Int32) -&gt; Bool</code></div>
         </section>
         <section class="api-pkg" id="pkg-meta">
           <h2>moonbitstack/moonbt/meta</h2>
-          <p class="muted">7 exported entries</p>
+          <p class="muted">19 exported entries</p>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn audit_path_v2(Array[Bytes], Int32) -&gt; Array[Bytes] raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn build_torrent_hybrid(String, BytesView, piece_length? : Int32, announce? : String, is_private? : Bool) -&gt; Bytes raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn build_torrent_v1(String, BytesView, Int32, announce? : String, is_private? : Bool) -&gt; Bytes raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn build_torrent_v2(String, BytesView, piece_length? : Int32, announce? : String, is_private? : Bool) -&gt; Bytes raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn format_select_only(Array[SelectRange]) -&gt; String</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn leaf_hashes_v2(BytesView, block_size? : Int32) -&gt; Array[Bytes]</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub let merkle_block_size : Int32</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn merkle_root_v2(Array[Bytes]) -&gt; Bytes raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn parse_magnet(StringView) -&gt; MagnetUri raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn parse_select_only(StringView) -&gt; Array[SelectRange] raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn parse_torrent(BytesView) -&gt; TorrentMeta raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn piece_layer_hashes(BytesView, Int32) -&gt; (Bytes, Bytes) raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn verify_leaf_v2(Bytes, Bytes, Int32, Array[Bytes]) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn verify_piece_v2(Bytes, BytesView, block_size? : Int32) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn MagnetUri::selects_file(Self, Int32) -&gt; Bool</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn MagnetUri::to_string(Self) -&gt; String</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TorrentMeta::data_files(Self) -&gt; Array[FileEntry]</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TorrentMeta::piece_count(Self) -&gt; Int32</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TorrentMeta::verify_piece_v1(Self, Int32, BytesView) -&gt; Bool</code></div>
         </section>
+        <section class="api-pkg" id="pkg-net">
+          <h2>moonbitstack/moonbt/net</h2>
+          <p class="muted">7 exported entries</p>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct SwarmRunner {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn SwarmRunner::attach(Self, &amp;@spec.SwarmTransport) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn SwarmRunner::broadcast(Self, Bytes) -&gt; Unit raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn SwarmRunner::is_closed(Self) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn SwarmRunner::is_complete(Self) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn SwarmRunner::new(@swarm.TorrentEngine) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub impl @moonsync.AsyncClosable for SwarmRunner</code></div>
+        </section>
         <section class="api-pkg" id="pkg-spec">
           <h2>moonbitstack/moonbt/spec</h2>
-          <p class="muted">17 exported entries</p>
+          <p class="muted">24 exported entries</p>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub let bt_config : BtConfig</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn build_tracker_net_request(String, String) -&gt; @moonbitstack/moonnet/spec.Request</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn bytes_to_hex(BytesView) -&gt; String</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn hex_to_bytes(StringView) -&gt; Bytes raise Refused</code></div>
@@ -176,61 +289,144 @@
           <div class="api-row"><span class="api-kind">Values</span><code>pub let limits : Limits</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn parse_peer_host(StringView) -&gt; @moonip.Addr?</code></div>
           <div class="api-row"><span class="api-kind">Errors</span><code>pub impl Show for Refused</code></div>
+          <div class="api-row"><span class="api-kind">Errors</span><code>pub impl @moonward.ErrorClassified for Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn BtConfig::resolve(base? : Self, max_peers? : Int32, max_in_flight? : Int32, block_size? : Int32, ledbat_target_us? : Int64, max_down_bps? : Int64, max_up_bps? : Int64, unchoke_slots? : Int32, limits? : Limits, wins? : @moonknob.Wins, loc~ : SourceLoc) -&gt; Self</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn InfoHash::hex(Self) -&gt; String</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn InfoHash::trunc_20(Self) -&gt; Bytes</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn InfoHash::v1(Bytes) -&gt; Self raise Refused</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn InfoHash::v2(Bytes) -&gt; Self raise Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Limits::resolve(base? : Self, max_depth? : Int32, max_bytes? : Int32, max_items? : Int32, max_pieces? : Int32, max_packet? : Int32, wins? : @moonknob.Wins, loc~ : SourceLoc) -&gt; Self</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct MemPieceStore {</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn MemPieceStore::new(Int32) -&gt; Self</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub impl PieceStore for MemPieceStore</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct VfsPieceStore {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn VfsPieceStore::multi(&amp;@vfs.Fs, String, Int64, Array[(String, Int64)]) -&gt; Self raise Refused</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn VfsPieceStore::new(&amp;@vfs.Fs, String, Int32) -&gt; Self raise Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn VfsPieceStore::read_block(Self, Int32, Int32, Int32) -&gt; Bytes?</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn VfsPieceStore::write_block(Self, Int32, Int32, BytesView) -&gt; Unit raise Refused</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub impl PieceStore for VfsPieceStore</code></div>
+        </section>
+        <section class="api-pkg" id="pkg-swarm">
+          <h2>moonbitstack/moonbt/swarm</h2>
+          <p class="muted">33 exported entries</p>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn build_range_requests(String, Int32, Int64, Int64, Array[@meta.FileEntry]) -&gt; Array[WebRangeReq]</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn canonical_peer_priority(@moonip.AddrPort, @moonip.AddrPort) -&gt; UInt32</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_range_get(String, String, WebRangeReq) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct ChokeScheduler {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn ChokeScheduler::is_snubbed(Self, Int64, Int64) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn ChokeScheduler::new(regular_slots? : Int32, optimistic_slots? : Int32, snub_timeout_ms? : Int64) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn ChokeScheduler::select_unchoked(Self, Array[PeerStats], Int64, is_seeding? : Bool) -&gt; Array[Int32]</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct PiecePicker {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PiecePicker::block_count(Self, Int32) -&gt; Int32</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PiecePicker::is_complete(Self) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PiecePicker::mark_block_received(Self, Int32, Int32, Int32) -&gt; Array[Int32]</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PiecePicker::mark_have(Self, Int32) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PiecePicker::new(Int32, Int32, Int64, block_size? : Int32, mode? : PickMode) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PiecePicker::next_block(Self, Int32, @wire.Bitfield, Array[@wire.Bitfield]) -&gt; BlockReq?</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PiecePicker::pick_piece(Self, @wire.Bitfield, Array[@wire.Bitfield], custom? : &amp;PieceStrategy) -&gt; Int32?</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PiecePicker::piece_len(Self, Int32) -&gt; Int32</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PiecePicker::seek(Self, Int32) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PiecePicker::set_mode(Self, PickMode) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct TokenBucket {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TokenBucket::allow(Self, Int64, Int64) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TokenBucket::new(Int64, burst? : Int64, now_ms? : Int64) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct TorrentEngine {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TorrentEngine::add_listener(Self, &amp;@spec.PeerListener) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TorrentEngine::commit_piece(Self, Int32, Bytes) -&gt; Bool raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TorrentEngine::is_complete(Self) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TorrentEngine::new(@meta.TorrentMeta, @dht.NodeId, &amp;@spec.PieceStore, config? : @spec.BtConfig, web_seeds? : Array[String]) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct WebSeed {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn WebSeed::blacklist_piece(Self, Int32) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn WebSeed::can_serve(Self, Int32) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn WebSeed::new(String) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct WebSeedPool {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn WebSeedPool::new(Array[String]) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn WebSeedPool::pick_for_piece(Self, Int32) -&gt; WebSeed?</code></div>
         </section>
         <section class="api-pkg" id="pkg-tracker">
           <h2>moonbitstack/moonbt/tracker</h2>
-          <p class="muted">14 exported entries</p>
+          <p class="muted">28 exported entries</p>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn build_http_announce_query(AnnounceReq) -&gt; String raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn build_http_scrape_url(StringView, Array[Bytes]) -&gt; String? raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_compact_v4(BytesView) -&gt; Array[@moonip.AddrPort] raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_compact_v6(BytesView) -&gt; Array[@moonip.AddrPort] raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_http_announce_wire(BytesView) -&gt; AnnounceResp raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_lsd_announce(BytesView) -&gt; LsdAnnounce raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_udp_announce_resp(BytesView) -&gt; (UInt32, AnnounceResp) raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_udp_connect_resp(BytesView) -&gt; (UInt32, UInt64) raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_udp_scrape_resp(BytesView) -&gt; (UInt32, Array[ScrapeEntry]) raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_compact_v4(Array[@moonip.AddrPort]) -&gt; Bytes</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_http_announce_request(String, String, AnnounceReq, user_agent? : String) -&gt; Bytes raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_lsd_announce(LsdAnnounce) -&gt; Bytes raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_udp_announce_req(UInt64, UInt32, AnnounceReq) -&gt; Bytes raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_udp_connect_req(UInt32) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_udp_scrape_req(UInt64, UInt32, Array[Bytes]) -&gt; Bytes raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub let lsd_multicast_v4 : String</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub let lsd_multicast_v6 : String</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn parse_http_announce_response(BytesView) -&gt; AnnounceResp raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn parse_http_scrape_response(BytesView) -&gt; Array[(Bytes, ScrapeEntry)] raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub let udp_protocol_id : UInt64</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Event::http_name(Self) -&gt; String?</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Event::udp_code(Self) -&gt; UInt32</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct TrackerTier {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TrackerTier::len(Self) -&gt; Int32</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TrackerTier::mark_fail(Self, StringView, Int64) -&gt; Int64</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TrackerTier::mark_ok(Self, StringView, Int64) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TrackerTier::new(Array[Array[String]], base_backoff_ms? : Int64, max_backoff_ms? : Int64) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn TrackerTier::next_eligible(Self, Int64) -&gt; String?</code></div>
         </section>
         <section class="api-pkg" id="pkg-utp">
           <h2>moonbitstack/moonbt/utp</h2>
-          <p class="muted">12 exported entries</p>
+          <p class="muted">17 exported entries</p>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct LedbatController {</code></div>
-          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn LedbatController::new(initial_cwnd? : Int64, min_cwnd? : Int64, max_cwnd? : Int64, target_us? : Int64) -&gt; Self</code></div>
-          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn LedbatController::on_ack(Self, Int64, Int64) -&gt; Int64</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn LedbatController::new(initial_cwnd? : Int64, min_cwnd? : Int64, max_cwnd? : Int64, target_us? : Int64, history_window_us? : Int64) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn LedbatController::on_ack(Self, Int64, Int64, now_us? : Int64) -&gt; Int64</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn LedbatController::on_timeout(Self) -&gt; Int64</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn LedbatController::queuing_delay_us(Self, Int64) -&gt; Int64</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Packet::decode(BytesView) -&gt; Self raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Packet::encode(Self) -&gt; Bytes</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PacketType::code(Self) -&gt; Int32</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PacketType::from_code(Int32) -&gt; Self raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct UtpConn {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn UtpConn::build_sack(Self) -&gt; Bytes?</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn UtpConn::drain_outbox(Self) -&gt; Array[Packet]</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn UtpConn::make_syn(Self, UInt32) -&gt; Packet</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn UtpConn::new(Int32, initial_seq? : Int32) -&gt; Self</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn UtpConn::on_packet(Self, Packet, UInt32) -&gt; Packet?</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn UtpConn::take_delivered(Self) -&gt; Array[Bytes]</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub impl @spec.SwarmTransport for UtpConn</code></div>
         </section>
         <section class="api-pkg" id="pkg-wire">
           <h2>moonbitstack/moonbt/wire</h2>
-          <p class="muted">25 exported entries</p>
+          <p class="muted">62 exported entries</p>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn allowed_fast_set(@moonip.Addr, Bytes, Int32, set_size? : Int32) -&gt; Array[Int32] raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_ext_handshake(BytesView) -&gt; ExtHandshake raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_fast(BytesView) -&gt; (FastMessage, Int32)? raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_frame(BytesView, max_frame? : Int32) -&gt; (Message, Int32)? raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_hash_msg(BytesView) -&gt; (HashMsg, Int32)? raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_holepunch(BytesView) -&gt; HolepunchMsg raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_metadata_msg(BytesView) -&gt; MetadataMsg raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn decode_ut_pex(BytesView) -&gt; (Array[@moonip.AddrPort], Array[@moonip.AddrPort]) raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_ext_handshake(ExtHandshake) -&gt; Message</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_fast(FastMessage) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_hash_msg(HashMsg) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_holepunch(Byte, HolepunchMsg) -&gt; Message</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_message(Message) -&gt; Bytes</code></div>
-          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_ut_pex(Array[@moonip.AddrPort], Array[@moonip.AddrPort]) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_metadata_msg(Byte, MetadataMsg) -&gt; Message</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn encode_ut_pex(Array[@moonip.AddrPort], Array[@moonip.AddrPort], added_flags? : Bytes?) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn mse_derive_keys(BytesView, BytesView) -&gt; (Bytes, Bytes)</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub let mse_generator : Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn mse_pair_streams(BytesView, BytesView, BytesView) -&gt; (MseStream, MseStream) raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub let mse_prime : Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn mse_public_key(BytesView) -&gt; Bytes raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn mse_req1_hash(BytesView) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn mse_req2_xor_req3(BytesView, BytesView) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub fn mse_shared_secret(BytesView, BytesView) -&gt; Bytes raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Values</span><code>pub let mse_vc : Bytes</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub fn pick_rarest_piece(Bitfield, Array[Bitfield]) -&gt; Int32?</code></div>
           <div class="api-row"><span class="api-kind">Values</span><code>pub let protocol_name : Bytes</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct Bitfield {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Bitfield::at(Self, Int32) -&gt; Bool</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Bitfield::count_ones(Self) -&gt; Int32</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Bitfield::from_bytes(BytesView, Int32) -&gt; Self raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Bitfield::has(Self, Int32) -&gt; Bool</code></div>
@@ -238,17 +434,33 @@
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Bitfield::new(Int32) -&gt; Self</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Bitfield::set(Self, Int32) -&gt; Unit</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Bitfield::to_bytes(Self) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn ExtHandshake::ext_id(Self, StringView) -&gt; Byte?</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Handshake::decode(BytesView) -&gt; Self raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Handshake::encode(Self) -&gt; Bytes</code></div>
-          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Handshake::new(Bytes, Bytes, enable_extensions? : Bool, enable_dht? : Bool) -&gt; Self raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Handshake::new(Bytes, Bytes, enable_extensions? : Bool, enable_dht? : Bool, enable_fast? : Bool) -&gt; Self raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Handshake::supports_dht(Self) -&gt; Bool</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Handshake::supports_extensions(Self) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn Handshake::supports_fast(Self) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn HolepunchError::code(Self) -&gt; UInt32</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn HolepunchError::from_code(UInt32) -&gt; Self raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct MetadataAssembler {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn MetadataAssembler::add_piece(Self, Int32, Bytes) -&gt; Bool raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn MetadataAssembler::finish_and_verify(Self, @spec.InfoHash) -&gt; Bytes raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn MetadataAssembler::new(Int32) -&gt; Self raise @spec.Refused</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct MseStream {</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn MseStream::decrypt(Self, BytesView) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn MseStream::encrypt(Self, BytesView) -&gt; Bytes</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn MseStream::new(BytesView, BytesView) -&gt; Self raise @spec.Refused</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub struct PeerSession {</code></div>
-          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PeerSession::apply(Self, Message) -&gt; Unit</code></div>
-          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PeerSession::new(Int32) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PeerSession::apply(Self, Message, now_ms? : Int64) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PeerSession::can_request(Self) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PeerSession::enqueue_request(Self, Int32, Int32, Int32, Int64) -&gt; Bool</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PeerSession::new(Int32, max_in_flight? : Int32) -&gt; Self</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PeerSession::reap_timed_out(Self, Int64, Int64) -&gt; Array[InFlightReq]</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PeerSession::record_upload(Self, Int64) -&gt; Unit</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PeerSession::set_choking(Self, Bool) -&gt; Unit</code></div>
           <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PeerSession::set_interested(Self, Bool) -&gt; Unit</code></div>
+          <div class="api-row"><span class="api-kind">Types and methods</span><code>pub fn PeerSession::tune_pipeline(Self, Int64, Int64, block_size? : Int64) -&gt; Int32</code></div>
         </section>
     </div>
   </div>
@@ -256,7 +468,7 @@
 
 <footer class="colophon" id="colophon">
   <div class="wrap col-inner">
-    <span><b>moonbitstack/moonbt</b> 0.1.2 · Apache-2.0 · sans-IO</span>
+    <span><b>moonbitstack/moonbt</b> 0.2.0 · Apache-2.0 · sans-IO</span>
     <span class="col-links">
       <a href="guide.html">Field guide</a> ·
       <a href="api.html">API</a> ·

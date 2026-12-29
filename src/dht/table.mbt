@@ -68,7 +68,7 @@ fn bep42_crc(ip : @moonip.Addr, rand : Byte) -> UInt32 {
 }
 
 ///|
-/// Generate a BEP-42 compliant DHT node ID for `ip` using `rand` and `tail` (19 bytes or zero-padded).
+/// Generate a BEP-42 compliant DHT node ID for `ip` using `rand` and `tail`.
 pub fn generate_node_id(
   ip : @moonip.Addr,
   rand : Byte,
@@ -154,6 +154,48 @@ pub fn decode_compact_nodes_v4(
 }
 
 ///|
+/// Encode IPv6 compact node entries (38 bytes each, BEP-32).
+pub fn encode_compact_nodes_v6(nodes : Array[CompactNode]) -> Bytes {
+  let buf = Buffer()
+  for i = 0; i < nodes.length(); i = i + 1 {
+    if !nodes[i].addr.addr.is_v4() {
+      buf.write_bytesview(nodes[i].id.bytes)
+      buf.write_bytesview(nodes[i].addr.addr.encode())
+      @fixed.write_u16(buf, nodes[i].addr.port, order=@fixed.Order::Big)
+    }
+  }
+  buf.to_bytes()
+}
+
+///|
+/// Decode IPv6 compact node entries (38 bytes each, BEP-32).
+pub fn decode_compact_nodes_v6(
+  raw : BytesView,
+) -> Array[CompactNode] raise @spec.Refused {
+  if raw.length() % 38 != 0 {
+    raise @spec.Refused::Malformed(
+      at=0,
+      detail="compact v6 nodes length must be multiple of 38",
+    )
+  }
+  let out : Array[CompactNode] = Array(capacity=raw.length() / 38)
+  for i = 0; i < raw.length(); i = i + 38 {
+    let id = NodeId::from_bytes(raw[i:i + 20].to_owned())
+    let ip = @moonip.Addr::decode(raw[i + 20:i + 36]) catch {
+      e => raise @spec.Refused::Malformed(at=i, detail=e.to_string())
+    }
+    let port = @fixed.read_u16(raw, at=i + 36, order=@fixed.Order::Big).unwrap_or(
+      0,
+    )
+    let ep = @moonip.AddrPort::new(ip, port) catch {
+      e => raise @spec.Refused::Malformed(at=i, detail=e.to_string())
+    }
+    out.push({ id, addr: ep, })
+  }
+  out
+}
+
+///|
 /// Kademlia routing table with `k = 8` entries per bucket.
 pub struct RoutingTable {
   self_id : NodeId
@@ -225,140 +267,4 @@ pub fn RoutingTable::len(self : RoutingTable) -> Int32 {
     total = total + self.buckets[i].length()
   }
   total
-}
-
-///|
-/// Encode a BEP-5 KRPC `ping` query.
-pub fn encode_krpc_ping(tx_id : Bytes, sender_id : NodeId) -> Bytes {
-  @bencode.encode(
-    @bencode.Value::Dict([
-      (
-        b"a",
-        @bencode.Value::Dict([(b"id", @bencode.Value::Str(sender_id.bytes))]),
-      ),
-      (b"q", @bencode.Value::Str(b"ping")),
-      (b"t", @bencode.Value::Str(tx_id)),
-      (b"y", @bencode.Value::Str(b"q")),
-    ]),
-  )
-}
-
-///|
-/// Encode a BEP-5 KRPC `find_node` query.
-pub fn encode_krpc_find_node(
-  tx_id : Bytes,
-  sender_id : NodeId,
-  target : NodeId,
-) -> Bytes {
-  @bencode.encode(
-    @bencode.Value::Dict([
-      (
-        b"a",
-        @bencode.Value::Dict([
-          (b"id", @bencode.Value::Str(sender_id.bytes)),
-          (b"target", @bencode.Value::Str(target.bytes)),
-        ]),
-      ),
-      (b"q", @bencode.Value::Str(b"find_node")),
-      (b"t", @bencode.Value::Str(tx_id)),
-      (b"y", @bencode.Value::Str(b"q")),
-    ]),
-  )
-}
-
-///|
-/// Encode a BEP-5 KRPC `get_peers` query.
-pub fn encode_krpc_get_peers(
-  tx_id : Bytes,
-  sender_id : NodeId,
-  info_hash : Bytes,
-) -> Bytes {
-  @bencode.encode(
-    @bencode.Value::Dict([
-      (
-        b"a",
-        @bencode.Value::Dict([
-          (b"id", @bencode.Value::Str(sender_id.bytes)),
-          (b"info_hash", @bencode.Value::Str(info_hash)),
-        ]),
-      ),
-      (b"q", @bencode.Value::Str(b"get_peers")),
-      (b"t", @bencode.Value::Str(tx_id)),
-      (b"y", @bencode.Value::Str(b"q")),
-    ]),
-  )
-}
-
-///|
-/// Encode a BEP-5 KRPC `find_node` response carrying compact IPv4 nodes.
-pub fn encode_krpc_nodes_resp(
-  tx_id : Bytes,
-  sender_id : NodeId,
-  nodes : Array[CompactNode],
-) -> Bytes {
-  @bencode.encode(
-    @bencode.Value::Dict([
-      (
-        b"r",
-        @bencode.Value::Dict([
-          (b"id", @bencode.Value::Str(sender_id.bytes)),
-          (b"nodes", @bencode.Value::Str(encode_compact_nodes_v4(nodes))),
-        ]),
-      ),
-      (b"t", @bencode.Value::Str(tx_id)),
-      (b"y", @bencode.Value::Str(b"r")),
-    ]),
-  )
-}
-
-///|
-/// Decoded KRPC envelope kind (`q`, `r`, or `e`).
-#derive(Eq, @debug.Debug)
-pub(all) enum KrpcMessage {
-  Query(tx_id~ : Bytes, method_name~ : String, args~ : @bencode.Value)
-  Response(tx_id~ : Bytes, body~ : @bencode.Value)
-  Error(tx_id~ : Bytes, code~ : Int64, message~ : String)
-}
-
-///|
-/// Decode a raw KRPC UDP datagram.
-pub fn decode_krpc(raw : BytesView) -> KrpcMessage raise @spec.Refused {
-  let root = @bencode.decode(raw, strict=false)
-  let tx_id = match root.get_str_key("t").bind(fn(v) { v.as_bytes() }) {
-    Some(t) => t
-    None => raise @spec.Refused::Malformed(at=0, detail="KRPC missing t")
-  }
-  let y = match root.get_str_key("y").bind(fn(v) { v.as_string() }) {
-    Some(s) => s
-    None => raise @spec.Refused::Malformed(at=0, detail="KRPC missing y")
-  }
-  if y == "q" {
-    let q = match root.get_str_key("q").bind(fn(v) { v.as_string() }) {
-      Some(s) => s
-      None => raise @spec.Refused::Malformed(at=0, detail="KRPC missing q")
-    }
-    let a = match root.get_str_key("a") {
-      Some(v) => v
-      None => raise @spec.Refused::Malformed(at=0, detail="KRPC missing a")
-    }
-    KrpcMessage::Query(tx_id~, method_name=q, args=a)
-  } else if y == "r" {
-    let r = match root.get_str_key("r") {
-      Some(v) => v
-      None => raise @spec.Refused::Malformed(at=0, detail="KRPC missing r")
-    }
-    KrpcMessage::Response(tx_id~, body=r)
-  } else if y == "e" {
-    match root.get_str_key("e").bind(fn(v) { v.as_list() }) {
-      Some(items) if items.length() >= 2 =>
-        KrpcMessage::Error(
-          tx_id~,
-          code=items[0].as_int().unwrap_or(0L),
-          message=items[1].as_string().unwrap_or(""),
-        )
-      _ => raise @spec.Refused::Malformed(at=0, detail="invalid KRPC error")
-    }
-  } else {
-    raise @spec.Refused::Malformed(at=0, detail="unknown KRPC message type")
-  }
 }

@@ -9,38 +9,101 @@ import {
 }
 
 // Values
+pub fn bep44_signable_bytes(@bencode.Value, Int64, salt? : BytesView) -> Bytes
+
 pub fn decode_compact_nodes_v4(BytesView) -> Array[CompactNode] raise @spec.Refused
+
+pub fn decode_compact_nodes_v6(BytesView) -> Array[CompactNode] raise @spec.Refused
 
 pub fn decode_krpc(BytesView) -> KrpcMessage raise @spec.Refused
 
 pub fn encode_compact_nodes_v4(Array[CompactNode]) -> Bytes
 
-pub fn encode_krpc_find_node(Bytes, NodeId, NodeId) -> Bytes
+pub fn encode_compact_nodes_v6(Array[CompactNode]) -> Bytes
 
-pub fn encode_krpc_get_peers(Bytes, NodeId, Bytes) -> Bytes
+pub fn encode_krpc_announce_peer(Bytes, NodeId, Bytes, Int32, Bytes, implied_port? : Bool) -> Bytes
 
-pub fn encode_krpc_nodes_resp(Bytes, NodeId, Array[CompactNode]) -> Bytes
+pub fn encode_krpc_find_node(Bytes, NodeId, NodeId, want? : Array[String]) -> Bytes
+
+pub fn encode_krpc_get(Bytes, NodeId, Bytes, seq? : Int64) -> Bytes
+
+pub fn encode_krpc_get_peers(Bytes, NodeId, Bytes, scrape? : Bool) -> Bytes
+
+pub fn encode_krpc_nodes_resp(Bytes, NodeId, Array[CompactNode], nodes6? : Array[CompactNode]) -> Bytes
 
 pub fn encode_krpc_ping(Bytes, NodeId) -> Bytes
 
+pub fn encode_krpc_sample_infohashes(Bytes, NodeId, NodeId) -> Bytes
+
 pub fn generate_node_id(@moonip.Addr, Byte, tail? : BytesView) -> NodeId
+
+pub fn immutable_target(@bencode.Value) -> Bytes
+
+pub fn mutable_target(BytesView, salt? : BytesView) -> Bytes
+
+pub fn sign_mutable_item(BytesView, @bencode.Value, Int64, salt? : Bytes) -> MutableItem raise @spec.Refused
+
+pub fn verify_mutable_item(MutableItem) -> Bool
 
 pub fn verify_node_id(NodeId, @moonip.Addr) -> Bool
 
 // Errors
 
 // Types and methods
+pub struct BloomFilter {
+  bits : FixedArray[Byte]
+}
+pub fn BloomFilter::estimate(Self) -> Double
+pub fn BloomFilter::from_bytes(BytesView) -> Self raise @spec.Refused
+pub fn BloomFilter::insert_ip(Self, @moonip.Addr) -> Unit
+pub fn BloomFilter::new() -> Self
+pub fn BloomFilter::to_bytes(Self) -> Bytes
+
 #derive(Eq, @debug.Debug)
 pub(all) struct CompactNode {
   id : NodeId
   addr : @moonip.AddrPort
 }
 
+pub struct DhtLookup {
+  target : NodeId
+  alpha : Int32
+  k : Int32
+  candidates : Array[CompactNode]
+  queried : Map[String, Bool]
+}
+pub fn DhtLookup::add_nodes(Self, Array[CompactNode]) -> Unit
+pub fn DhtLookup::closest(Self) -> Array[CompactNode]
+pub fn DhtLookup::new(NodeId, Array[CompactNode], alpha? : Int32, k? : Int32) -> Self
+pub fn DhtLookup::next_batch(Self) -> Array[CompactNode]
+
+pub struct DhtStore {
+  immutable : Map[String, @bencode.Value]
+  mutable_items : Map[String, MutableItem]
+  infohashes : Array[Bytes]
+}
+pub fn DhtStore::get_immutable(Self, BytesView) -> @bencode.Value?
+pub fn DhtStore::get_mutable(Self, BytesView) -> MutableItem?
+pub fn DhtStore::new() -> Self
+pub fn DhtStore::put_immutable(Self, @bencode.Value) -> Bytes
+pub fn DhtStore::put_mutable(Self, MutableItem, cas? : Int64) -> Bytes raise @spec.Refused
+pub fn DhtStore::record_infohash(Self, Bytes) -> Unit
+pub fn DhtStore::sample_infohashes(Self, NodeId, max_samples? : Int32) -> Array[Bytes]
+
 #derive(Eq, @debug.Debug)
 pub(all) enum KrpcMessage {
   Query(tx_id~ : Bytes, method_name~ : String, args~ : @bencode.Value)
   Response(tx_id~ : Bytes, body~ : @bencode.Value)
   Error(tx_id~ : Bytes, code~ : Int64, message~ : String)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MutableItem {
+  pub_key : Bytes
+  salt : Bytes
+  seq : Int64
+  value : @bencode.Value
+  sig : Bytes
 }
 
 #derive(Eq, @debug.Debug)
@@ -61,6 +124,13 @@ pub fn RoutingTable::closest(Self, NodeId, Int32) -> Array[CompactNode]
 pub fn RoutingTable::len(Self) -> Int32
 pub fn RoutingTable::new(NodeId, k? : Int32) -> Self
 pub fn RoutingTable::upsert(Self, CompactNode) -> Bool
+
+pub struct TokenKey {
+  secret : Bytes
+}
+pub fn TokenKey::generate(Self, @moonip.Addr, Int64) -> Bytes
+pub fn TokenKey::new(Bytes) -> Self
+pub fn TokenKey::verify(Self, @moonip.Addr, BytesView, Int64) -> Bool
 
 // Type aliases
 

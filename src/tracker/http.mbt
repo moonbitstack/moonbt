@@ -1,8 +1,4 @@
 ///|
-/// BEP-15 UDP tracker magic protocol identifier.
-pub let udp_protocol_id : UInt64 = 0x41727101980UL
-
-///|
 /// Tracker announce lifecycle event (BEP-3 / BEP-15).
 #derive(Eq, @debug.Debug)
 pub(all) enum Event {
@@ -59,6 +55,15 @@ pub(all) struct AnnounceResp {
   incomplete : Int32
   peers : Array[@moonip.AddrPort]
   failure_reason : String?
+}
+
+///|
+/// Per-torrent scrape statistics (BEP-15 / BEP-48).
+#derive(Eq, @debug.Debug)
+pub(all) struct ScrapeEntry {
+  complete : Int32
+  downloaded : Int32
+  incomplete : Int32
 }
 
 ///|
@@ -243,99 +248,74 @@ pub fn parse_http_announce_response(
 }
 
 ///|
-/// Encode a BEP-15 UDP tracker connect request (16 bytes).
-pub fn encode_udp_connect_req(tx_id : UInt32) -> Bytes {
-  let buf = Buffer(capacity=16)
-  @fixed.write_u64(buf, udp_protocol_id, order=@fixed.Order::Big)
-  @fixed.write_u32(buf, 0U, order=@fixed.Order::Big)
-  @fixed.write_u32(buf, tx_id, order=@fixed.Order::Big)
-  buf.to_bytes()
-}
-
-///|
-/// Decode a BEP-15 UDP tracker connect response (16 bytes), returning `(tx_id, connection_id)`.
-pub fn decode_udp_connect_resp(
-  raw : BytesView,
-) -> (UInt32, UInt64) raise @spec.Refused {
-  if raw.length() < 16 {
-    raise @spec.Refused::OutOfBounds(offset=0, need=16, avail=raw.length())
+/// Convert a BEP-48 HTTP announce URL into its corresponding scrape URL, if eligible.
+pub fn build_http_scrape_url(
+  announce_url : StringView,
+  info_hashes : Array[Bytes],
+) -> String? raise @spec.Refused {
+  let s = announce_url.to_owned()
+  let mut last_slash = -1
+  for i = 0; i < s.length(); i = i + 1 {
+    if s[i] == '/' {
+      last_slash = i
+    }
   }
-  let action = @fixed.read_u32(raw, at=0, order=@fixed.Order::Big).unwrap()
-  if action != 0U {
-    raise @spec.Refused::Malformed(at=0, detail="expected connect action 0")
+  if last_slash < 0 {
+    return None
   }
-  let tx_id = @fixed.read_u32(raw, at=4, order=@fixed.Order::Big).unwrap()
-  let conn_id = @fixed.read_u64(raw, at=8, order=@fixed.Order::Big).unwrap()
-  (tx_id, conn_id)
-}
-
-///|
-/// Encode a BEP-15 UDP tracker announce request (98 bytes).
-pub fn encode_udp_announce_req(
-  conn_id : UInt64,
-  tx_id : UInt32,
-  req : AnnounceReq,
-) -> Bytes raise @spec.Refused {
-  if req.info_hash.length() != 20 || req.peer_id.length() != 20 {
-    raise @spec.Refused::InvalidHash("info_hash and peer_id must be 20 bytes")
+  let tail = s[last_slash + 1:]
+  if !tail.has_prefix("announce") {
+    return None
   }
-  let buf = Buffer(capacity=98)
-  @fixed.write_u64(buf, conn_id, order=@fixed.Order::Big)
-  @fixed.write_u32(buf, 1U, order=@fixed.Order::Big)
-  @fixed.write_u32(buf, tx_id, order=@fixed.Order::Big)
-  buf.write_bytesview(req.info_hash)
-  buf.write_bytesview(req.peer_id)
-  @fixed.write_i64(buf, req.downloaded, order=@fixed.Order::Big)
-  @fixed.write_i64(buf, req.left, order=@fixed.Order::Big)
-  @fixed.write_i64(buf, req.uploaded, order=@fixed.Order::Big)
-  @fixed.write_u32(buf, req.event.udp_code(), order=@fixed.Order::Big)
-  @fixed.write_u32(buf, 0U, order=@fixed.Order::Big)
-  @fixed.write_u32(buf, req.key, order=@fixed.Order::Big)
-  @fixed.write_i32(buf, req.numwant, order=@fixed.Order::Big)
-  @fixed.write_u16(buf, req.port, order=@fixed.Order::Big)
-  buf.to_bytes()
-}
-
-///|
-/// Decode a BEP-15 UDP tracker announce response (20 + 6*N bytes).
-pub fn decode_udp_announce_resp(
-  raw : BytesView,
-) -> (UInt32, AnnounceResp) raise @spec.Refused {
-  if raw.length() < 20 {
-    raise @spec.Refused::OutOfBounds(offset=0, need=20, avail=raw.length())
-  }
-  let action = @fixed.read_u32(raw, at=0, order=@fixed.Order::Big).unwrap()
-  let tx_id = @fixed.read_u32(raw, at=4, order=@fixed.Order::Big).unwrap()
-  if action == 3U {
-    let msg = @utf8.decode_lossy(raw[8:])
-    return (
-      tx_id,
-      {
-        interval: 0,
-        complete: 0,
-        incomplete: 0,
-        peers: [],
-        failure_reason: Some(msg),
-      },
+  let buf = StringBuilder()
+  buf.write_string(s[:last_slash + 1].to_owned())
+  buf.write_string("scrape")
+  buf.write_string(tail[8:].to_owned())
+  for i = 0; i < info_hashes.length(); i = i + 1 {
+    if info_hashes[i].length() != 20 {
+      raise @spec.Refused::InvalidHash("scrape info_hash must be 20 bytes")
+    }
+    buf.write_string(if i == 0 { "?" } else { "&" })
+    buf.write_string("info_hash=")
+    buf.write_string(
+      @moonurl.escape(info_hashes[i][:], kind=@moonurl.Kind::Query),
     )
   }
-  if action != 1U {
-    raise @spec.Refused::Malformed(at=0, detail="expected announce action 1")
+  Some(buf.to_string())
+}
+
+///|
+/// Parse a BEP-48 HTTP scrape Bencode response into `(info_hash, ScrapeEntry)` pairs.
+pub fn parse_http_scrape_response(
+  raw : BytesView,
+) -> Array[(Bytes, ScrapeEntry)] raise @spec.Refused {
+  let root = @bencode.decode(raw, strict=false)
+  let files = match root.get_str_key("files").bind(fn(v) { v.as_dict() }) {
+    Some(d) => d
+    None =>
+      raise @spec.Refused::Malformed(at=0, detail="scrape missing files dict")
   }
-  let interval = @fixed.read_i32(raw, at=8, order=@fixed.Order::Big).unwrap()
-  let leechers = @fixed.read_i32(raw, at=12, order=@fixed.Order::Big).unwrap()
-  let seeders = @fixed.read_i32(raw, at=16, order=@fixed.Order::Big).unwrap()
-  let peers = decode_compact_v4(raw[20:])
-  (
-    tx_id,
-    {
-      interval,
-      complete: seeders,
-      incomplete: leechers,
-      peers,
-      failure_reason: None,
-    },
-  )
+  let out : Array[(Bytes, ScrapeEntry)] = []
+  for i = 0; i < files.length(); i = i + 1 {
+    let (ih, v) = files[i]
+    let complete = v
+      .get_str_key("complete")
+      .bind(fn(x) { x.as_int() })
+      .unwrap_or(0L)
+      .to_int()
+    let downloaded = v
+      .get_str_key("downloaded")
+      .bind(fn(x) { x.as_int() })
+      .unwrap_or(0L)
+      .to_int()
+    let incomplete = v
+      .get_str_key("incomplete")
+      .bind(fn(x) { x.as_int() })
+      .unwrap_or(0L)
+      .to_int()
+    out.push((ih, { complete, downloaded, incomplete, }))
+  }
+  out
 }
 
 ///|
@@ -344,7 +324,7 @@ pub fn encode_http_announce_request(
   host : String,
   path : String,
   req : AnnounceReq,
-  user_agent~ : String = "moonbt/0.0.2",
+  user_agent~ : String = "moonbt/0.1.2",
 ) -> Bytes raise @spec.Refused {
   let query = build_http_announce_query(req)
   let target = if path.contains("?") {
@@ -367,7 +347,6 @@ pub fn encode_http_announce_request(
 
 ///|
 /// Decode an HTTP/1.1 tracker announce response wire buffer via `@moonhttp/http1`.
-/// Handles `Content-Length`, `Transfer-Encoding: chunked`, and close-delimited bodies.
 pub fn decode_http_announce_wire(
   raw : BytesView,
 ) -> AnnounceResp raise @spec.Refused {

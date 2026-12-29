@@ -2,13 +2,21 @@
 package "moonbitstack/moonbt/laws"
 
 // Values
+pub fn law_allowed_fast_size(Int32, Int32, Int32) -> Bool
+
+pub fn law_block_within_piece(Int32, Int32, Int32) -> Bool
+
 pub fn law_bucket_index_bounds(Int32) -> Bool
 
 pub fn law_frame_len_non_negative(Int32, Int32) -> Bool
 
 pub fn law_ledbat_cwnd_bounds(Int64, Int64, Int64) -> Bool
 
+pub fn law_merkle_padded_bounds(Int32, Int32) -> Bool
+
 pub fn law_piece_digest_bounds(Int32, Int32, Int32) -> Bool
+
+pub fn law_unchoke_slots_non_negative(Int32, Int32, Int32) -> Bool
 
 // Errors
 
