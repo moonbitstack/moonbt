@@ -250,7 +250,7 @@ pub fn MetadataAssembler::finish_and_verify(
 pub fn encode_ut_pex(
   added : Array[@moonip.AddrPort],
   dropped : Array[@moonip.AddrPort],
-  added_flags~ : Bytes? = None,
+  added_flags? : Bytes,
 ) -> Bytes {
   let flags = match added_flags {
     Some(f) if f.length() == added.length() => f

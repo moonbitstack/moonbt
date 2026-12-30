@@ -37,7 +37,7 @@ pub fn encode_message(Message) -> Bytes
 
 pub fn encode_metadata_msg(Byte, MetadataMsg) -> Message
 
-pub fn encode_ut_pex(Array[@moonip.AddrPort], Array[@moonip.AddrPort], added_flags? : Bytes?) -> Bytes
+pub fn encode_ut_pex(Array[@moonip.AddrPort], Array[@moonip.AddrPort], added_flags? : Bytes) -> Bytes
 
 pub fn mse_derive_keys(BytesView, BytesView) -> (Bytes, Bytes)
 
