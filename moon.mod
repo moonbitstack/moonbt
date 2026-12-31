@@ -1,18 +1,18 @@
 name = "moonbitstack/moonbt"
 
-version = "0.2.0"
+version = "0.3.0"
 
 import {
   "moonbitstack/moonbase@0.9.0",
-  "moonbitstack/mooncrypt@0.9.0",
-  "moonbitstack/moonhttp@0.20.0",
-  "moonbitstack/moonip@0.4.0",
-  "moonbitstack/moonknob@0.5.0",
-  "moonbitstack/moonnet@0.7.0",
-  "moonbitstack/moonsync@0.4.0",
-  "moonbitstack/moonurl@0.5.0",
+  "moonbitstack/mooncrypt@0.9.1",
+  "moonbitstack/moonhttp@0.20.1",
+  "moonbitstack/moonip@0.5.0",
+  "moonbitstack/moonknob@0.5.1",
+  "moonbitstack/moonnet@0.7.1",
+  "moonbitstack/moonsync@0.4.1",
+  "moonbitstack/moonurl@0.5.1",
   "moonbitstack/moonvar@0.6.0",
-  "moonbitstack/moonward@0.5.0",
+  "moonbitstack/moonward@0.5.1",
 }
 
 readme = "README.md"
